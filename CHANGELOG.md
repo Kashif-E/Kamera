@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **iOS: an app using CameraK died at launch on iOS 16** (#207): Kotlin/Native links a class that Kotlin code names strongly, and the engine named `AVCaptureDeviceRotationCoordinator`, which Apple added in iOS 17. dyld binds strong references when the app loads, so on iOS 16 it killed the process ("Symbol not found: _OBJC_CLASS_$_AVCaptureDeviceRotationCoordinator") before any code ran, whatever the app did with the camera, and the engine's own iOS 17 check never ran. The coordinator is now made in Objective-C behind `@available(iOS 17.0, *)` (the `rotation` cinterop), which links it weakly, and its angles are read by key-value coding. Apps that added `-weak_framework AVFoundation` as a workaround can remove it. The iOS device job now links the Sample's release framework and fails when it strongly links any symbol newer than iOS 16 (`scripts/check_ios_floor.py`).
+
 ## [2.0.0-rc02] - 2026-11-18
 
 ### Fixed

@@ -1,0 +1,27 @@
+# AVCaptureDevice.RotationCoordinator for the iOS engine's rotation (design §2.4), made where Kotlin
+# cannot name its class. Apple added the class in iOS 17 and CameraK supports iOS 16: Kotlin/Native
+# links a class it names strongly, so dyld refused to load any app below iOS 17 (#207). Clang links a
+# class it builds behind @available weakly, so the reference here resolves to nil below iOS 17 and the
+# function returns nil there. The engine reads the angles by key-value coding.
+# The klib ships with camerak-core and its declarations are public to apps, so its package is internal.
+language = Objective-C
+package = dev.kashifmehmood.camerak.internal.rotation
+headers = AVFoundation/AVCaptureDevice.h
+headerFilter = camerak-rotation-only-the-inline-declarations
+---
+#import <AVFoundation/AVFoundation.h>
+
+/** The rotation coordinator of camera device and preview layer layer, or nil below iOS 17. */
+static inline NSObject *camerak_rotation_coordinator(NSObject *device, NSObject *layer) {
+    if (@available(iOS 17.0, *)) {
+        AVCaptureDeviceRotationCoordinator *coordinator =
+            [[AVCaptureDeviceRotationCoordinator alloc] initWithDevice:(AVCaptureDevice *)device
+                                                         previewLayer:(CALayer *)layer];
+#if __has_feature(objc_arc)
+        return coordinator;
+#else
+        return [coordinator autorelease];
+#endif
+    }
+    return nil;
+}

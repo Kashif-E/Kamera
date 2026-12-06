@@ -1,7 +1,11 @@
 package dev.kashifmehmood.camerak.controller
 
-import platform.AVFoundation.AVCaptureDeviceRotationCoordinator
+import dev.kashifmehmood.camerak.internal.rotation.camerak_rotation_coordinator
+import kotlinx.cinterop.ExperimentalForeignApi
 import platform.AVFoundation.AVCaptureVideoPreviewLayer
+import platform.Foundation.NSNumber
+import platform.Foundation.valueForKey
+import platform.darwin.NSObject
 
 /**
  * The angles `AVCaptureDevice.RotationCoordinator` gives for one camera and one preview layer, iOS 17
@@ -31,25 +35,33 @@ internal fun interface RotationSourceFactory {
 /**
  * The production factory: AVCaptureDevice.RotationCoordinator over the camera's AVCaptureDevice, its
  * preview angle observed by key-value observing. iOS 17 and later only; the engine never calls it below.
+ *
+ * Kotlin never names the coordinator's class: Kotlin/Native links a named class strongly, and dyld then
+ * refuses to load the app on iOS 16, where the class does not exist (#207). The rotation cinterop makes
+ * it behind @available, which links it weakly, and the angles are read by key-value coding.
  */
 internal object CoordinatorRotationSources : RotationSourceFactory {
+    @OptIn(ExperimentalForeignApi::class)
     override fun make(
         device: CaptureDeviceOps,
         previewLayer: AVCaptureVideoPreviewLayer?,
         onPreviewAngle: (Double) -> Unit,
     ): RotationSource? {
         val camera = (device as? AVCaptureDeviceOps)?.device ?: return null
-        val coordinator = AVCaptureDeviceRotationCoordinator(device = camera, previewLayer = previewLayer)
+        val coordinator = camerak_rotation_coordinator(camera, previewLayer) ?: return null
         val observation = observeKeyPaths(coordinator, listOf(PREVIEW_ANGLE)) {
-            onPreviewAngle(coordinator.videoRotationAngleForHorizonLevelPreview)
+            onPreviewAngle(coordinator.angle(PREVIEW_ANGLE))
         }
         return object : RotationSource {
-            override val captureAngle: Double get() = coordinator.videoRotationAngleForHorizonLevelCapture
-            override val previewAngle: Double get() = coordinator.videoRotationAngleForHorizonLevelPreview
+            override val captureAngle: Double get() = coordinator.angle(CAPTURE_ANGLE)
+            override val previewAngle: Double get() = coordinator.angle(PREVIEW_ANGLE)
 
             override fun close() = observation.close()
         }
     }
 
+    private fun NSObject.angle(key: String): Double = (valueForKey(key) as NSNumber).doubleValue
+
+    private const val CAPTURE_ANGLE = "videoRotationAngleForHorizonLevelCapture"
     private const val PREVIEW_ANGLE = "videoRotationAngleForHorizonLevelPreview"
 }

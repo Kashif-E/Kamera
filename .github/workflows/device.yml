@@ -89,6 +89,14 @@ jobs:
           mkdir -p ~/.gradle
           echo "org.gradle.jvmargs=-Xmx5g -XX:MaxMetaspaceSize=1g" >> ~/.gradle/gradle.properties
 
+      # The simulator below runs the newest iOS, so it cannot see a class newer than the iOS 16 floor
+      # that the app links strongly; dyld kills such an app at launch on older systems (#207). The check
+      # reads the release link, which carries only what the app uses.
+      - name: iOS 16 floor (no strongly linked symbol newer than the deployment target)
+        run: |
+          ./gradlew --no-daemon :Sample:linkReleaseFrameworkIosArm64
+          python3 -I scripts/check_ios_floor.py Sample/build/bin/iosArm64/releaseFramework/ComposeApp.framework/ComposeApp --floor 16.0
+
       - name: Simulator run (Xcode build, device matrix, churn, leaks)
         run: bash .github/ci/device-ios.sh
 

@@ -13,6 +13,10 @@ kotlin {
         compilations.getByName("main").cinterops.create("signpost") {
             definitionFile.set(project.file("src/nativeInterop/cinterop/signpost.def"))
         }
+        // The iOS 17 rotation coordinator, made behind @available so it links weakly (#207).
+        compilations.getByName("main").cinterops.create("rotation") {
+            definitionFile.set(project.file("src/nativeInterop/cinterop/rotation.def"))
+        }
     }
 
     sourceSets {
