@@ -73,6 +73,8 @@ class DesktopSingleFrameProducerTest {
             CameraKEnvironment(CameraKDispatchers(main = Dispatchers.Default, default = Dispatchers.Default)),
             CustomGrabberSource(grabber),
             authorization = { PermissionStatus.Granted },
+            // The fake records whatever FFmpeg bindings the tests run on.
+            enumerate = { desktopCapabilities(recording = true) },
             media = DesktopMedia(userHome = home, recorderFactory = { _, _, _ -> recorder }),
         )
 
@@ -133,7 +135,8 @@ class DesktopSingleFrameProducerTest {
     }
 
     @Test
-    fun aGrabberThatReturnsNoFrame_endsTheRunWithAnErrorInsteadOfSpinning() = assertRunEndsWithAnError { null }
+    fun aGrabberThatReturnsNoFrame_endsTheRunWithAnErrorInsteadOfSpinning() =
+        assertRunEndsWithAnError { null } // tautology-ok: assertRunEndsWithAnError asserts
 
     @Test
     fun aGrabberThatReturnsOnlyFramesWithoutAnImage_endsTheRunWithAnErrorInsteadOfSpinning() =

@@ -5,6 +5,7 @@ import dev.kashifmehmood.camerak.permissions.CameraKPermission
 import dev.kashifmehmood.camerak.permissions.desktopPermissionChecker
 import dev.kashifmehmood.camerak.utils.CameraKLogger
 import dev.kashifmehmood.camerak.video.VideoConfiguration
+import org.bytedeco.ffmpeg.avcodec.AVCodec
 import org.bytedeco.ffmpeg.global.avcodec
 import org.bytedeco.javacv.FFmpegFrameRecorder
 import org.bytedeco.javacv.FrameRecorder
@@ -175,3 +176,32 @@ private const val AUDIO_BITRATE = 128_000
 // Android compresses stills at 95 too, so a desktop JPEG matches it.
 private const val JPEG_QUALITY = 0.95f
 private const val MAX_NAME_ATTEMPTS = 100
+
+/**
+ * Whether javacv's FFmpegFrameRecorder can start on the FFmpeg bindings on the classpath. javacv up to
+ * 1.5.14 reads `AVCodec.supported_framerates()` as it starts, and the FFmpeg 9 bindings of bytedeco's
+ * 1.5.15 train no longer have it (#209, bytedeco/javacv#2392), so on them only a newer javacv records.
+ * An unknown javacv version counts as an old one.
+ */
+internal fun ffmpegRecorderLinks(
+    javacvVersion: String? = FFmpegFrameRecorder::class.java.`package`?.implementationVersion,
+    bindingsHaveFrameRates: Boolean = AVCodec::class.java.methods.any { it.name == "supported_framerates" },
+): Boolean = bindingsHaveFrameRates || isNewerThan(javacvVersion, LAST_JAVACV_BEFORE_FFMPEG_9)
+
+/** Whether a recording can start here: [ffmpegRecorderLinks], read once. */
+internal val desktopRecordingWorks: Boolean by lazy { ffmpegRecorderLinks() }
+
+private const val LAST_JAVACV_BEFORE_FFMPEG_9 = "1.5.14"
+private val LEADING_VERSION = Regex("""^\d+(\.\d+)*""")
+
+// Compares the leading numeric components; a version that starts with none is not newer.
+private fun isNewerThan(version: String?, than: String): Boolean {
+    val parts = version?.let { LEADING_VERSION.find(it)?.value }?.split('.')?.map(String::toInt) ?: return false
+    val base = than.split('.').map(String::toInt)
+    for (i in 0 until maxOf(parts.size, base.size)) {
+        val a = parts.getOrElse(i) { 0 }
+        val b = base.getOrElse(i) { 0 }
+        if (a != b) return a > b
+    }
+    return false
+}

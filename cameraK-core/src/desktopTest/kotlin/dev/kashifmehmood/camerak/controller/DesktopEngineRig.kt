@@ -125,11 +125,12 @@ internal class DesktopEngineRig(
 
     /**
      * The OS's authorization and devices are the host's own, so the rig's engines read a fixed
-     * Granted and enumerate [enumerate] (the one default device unless a test names others).
+     * Granted and enumerate [enumerate] (the one default device unless a test names others). They
+     * record into [recorders], so they record whatever FFmpeg bindings the tests run on.
      */
     fun engine(
         config: CameraConfiguration = CameraConfiguration(),
-        enumerate: () -> CameraCapabilities = { desktopCapabilities() },
+        enumerate: () -> CameraCapabilities = { desktopCapabilities(recording = true) },
         wrap: (GrabLoopListener) -> GrabLoopListener = { it },
         nanoClock: () -> Long = clock::get,
         analysisConversion: AnalysisConversion = LeasedFrameConversion,

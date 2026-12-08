@@ -11,18 +11,22 @@ import dev.kashifmehmood.camerak.enums.CameraLens
 import dev.kashifmehmood.camerak.enums.FlashMode
 import dev.kashifmehmood.camerak.enums.ImageFormat
 import dev.kashifmehmood.camerak.enums.TorchMode
+import dev.kashifmehmood.camerak.error.CameraFeature
+import dev.kashifmehmood.camerak.error.CameraKError
 import dev.kashifmehmood.camerak.frames.FrameFormat
 import dev.kashifmehmood.camerak.result.CameraKResult
 import dev.kashifmehmood.camerak.state.CameraConfiguration
 import dev.kashifmehmood.camerak.utils.CameraKEngineApi
 import dev.kashifmehmood.camerak.video.VideoConfiguration
 import dev.kashifmehmood.camerak.video.VideoQuality
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.bytedeco.javacv.FFmpegFrameRecorder
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -112,6 +116,31 @@ class DesktopCapabilitiesTest {
             assertEquals(FrameFormat.entries.toSet(), sut.capabilities.value.supportedAnalysisFormats)
         } finally {
             sut.close()
+        }
+    }
+
+    // #209: on FFmpeg bindings javacv's recorder cannot run on, the camera still opens but records nothing.
+    @Test
+    fun withoutAWorkingRecorderNoVideoQualityAndAStartFailsBeforeAnyRecorder() = runTest {
+        val rig = DesktopEngineRig(testScheduler)
+        val steps = DesktopRecordingSteps(this, rig)
+        val sut = rig.engine(enumerate = { desktopCapabilities(recording = false) })
+        try {
+            rig.settle()
+            assertEquals(emptySet(), sut.capabilities.value.supportedVideoQualities)
+            assertFalse(sut.capabilities.value.supportsVideoBitrate, "no encoder to take a bitrate")
+            assertFalse(sut.capabilities.value.supportsPauseResume, "no recording to pause")
+
+            steps.open(sut)
+            val start = async { sut.startRecording(steps.video()) }
+            rig.settle()
+
+            val failure = assertIs<CameraKResult.Failure>(start.await(), "startRecording")
+            assertEquals(CameraFeature.VIDEO_QUALITY, assertIs<CameraKError.Unsupported>(failure.error).feature)
+            assertEquals(0, rig.recorders.size, "a recorder was created")
+        } finally {
+            sut.close()
+            rig.settle()
         }
     }
 

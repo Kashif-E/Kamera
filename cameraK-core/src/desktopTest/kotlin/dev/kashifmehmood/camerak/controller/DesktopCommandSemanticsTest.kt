@@ -135,7 +135,8 @@ class DesktopCommandSemanticsTest {
                 assertEquals(setOf(FlashMode.OFF), capabilities.supportedFlashModes(id), "flash of $id")
                 assertEquals(setOf(TorchMode.OFF), capabilities.supportedTorchModes(id), "torch of $id")
             }
-            assertEquals(true, capabilities.supportsPauseResume)
+            // Pause and resume wherever the recorder starts: not on FFmpeg 9 under an older javacv (#209).
+            assertEquals(desktopRecordingWorks, capabilities.supportsPauseResume)
         } finally {
             sut.close()
         }

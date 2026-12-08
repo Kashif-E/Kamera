@@ -3,7 +3,6 @@
 package dev.kashifmehmood.camerak.controller
 
 import dev.kashifmehmood.camerak.capabilities.LensInfo
-import dev.kashifmehmood.camerak.capabilities.capabilitiesOf
 import dev.kashifmehmood.camerak.engine.CameraEngine
 import dev.kashifmehmood.camerak.engine.contract.BoundSettings
 import dev.kashifmehmood.camerak.engine.contract.CaptureDriver
@@ -72,7 +71,7 @@ internal class DesktopEngineDriver :
         rig.recorderScript = { path -> ScriptedFrameRecorder(path, rig.workers).apply { holdStop = true } }
         return rig.engine(
             config,
-            enumerate = { capabilitiesOf(listOf(webcam("cam-a"), webcam("cam-b"))) },
+            enumerate = { desktopCapabilities(listOf(webcam("cam-a"), webcam("cam-b")), recording = true) },
             wrap = { listener -> ScriptedListener(listener).also { lastListener = it } },
             nanoClock = { rig.clock.addAndGet(FRAME_NANOS) },
         )

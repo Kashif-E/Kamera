@@ -3,7 +3,6 @@
 package dev.kashifmehmood.camerak.controller
 
 import dev.kashifmehmood.camerak.capabilities.LensInfo
-import dev.kashifmehmood.camerak.capabilities.capabilitiesOf
 import dev.kashifmehmood.camerak.capture.RecordedVideo
 import dev.kashifmehmood.camerak.engine.CameraSelection
 import dev.kashifmehmood.camerak.enums.CameraDeviceType
@@ -32,7 +31,7 @@ class DesktopRecordingDuringSwitchTest {
     fun selectCameraDuringARecordingIsBusyLensAndNoRunStarts() = runTest {
         val rig = DesktopEngineRig(testScheduler)
         val steps = DesktopRecordingSteps(this, rig)
-        val sut = rig.engine(enumerate = { capabilitiesOf(listOf(back, front, wide)) })
+        val sut = rig.engine(enumerate = { desktopCapabilities(listOf(back, front, wide), recording = true) })
         try {
             steps.open(sut, DesktopRecordingSteps.desiredOn(CameraSelection.ById(back.id)))
             steps.at(1_000)
@@ -70,7 +69,7 @@ class DesktopRecordingDuringSwitchTest {
         val other = webcam("usb-other", CameraLens.BACK, CameraDeviceType.DEFAULT)
         val rig = DesktopEngineRig(testScheduler)
         val steps = DesktopRecordingSteps(this, rig)
-        val sut = rig.engine(enumerate = { capabilitiesOf(listOf(back, other)) })
+        val sut = rig.engine(enumerate = { desktopCapabilities(listOf(back, other), recording = true) })
         try {
             steps.open(sut, DesktopRecordingSteps.desiredOn(CameraSelection.ById(back.id)))
             steps.at(1_000)

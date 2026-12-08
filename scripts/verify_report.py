@@ -233,14 +233,17 @@ PUBLISHED_TARGETS = ("android", "desktop", "iosarm64", "iossimulatorarm64")
 # has one JVM variant and whose .jar is the content. Fixed here for the same reason as PUBLISHED_TARGETS,
 # so a module that falls out of the build's list fails the publish step.
 RESOURCE_ARTIFACTS = ("camerak-ocr-tessdata-eng",)
+# Published platforms besides the BOM (the build's platformModules): a root artifact with a .module and
+# a .pom. Fixed here for the same reason.
+PLATFORM_ARTIFACTS = ("camerak-windows-arm64",)
 
 
 def publish_problems(repo: Path, expected: dict) -> list[str]:
     """The coordinates the publish step should have written to [repo] and did not: each module's root
     artifact and one per PUBLISHED_TARGETS entry (.module and .pom), each RESOURCE_ARTIFACTS entry's root
-    (.module, .pom and .jar) and the BOM's root. A module whose targets in the build's model differ from
-    PUBLISHED_TARGETS is reported too, and so is a build whose resource artifacts differ from
-    RESOURCE_ARTIFACTS."""
+    (.module, .pom and .jar), each PLATFORM_ARTIFACTS entry's root (.module and .pom) and the BOM's root.
+    A module whose targets in the build's model differ from PUBLISHED_TARGETS is reported too, and so is
+    a build whose resource or platform artifacts differ from RESOURCE_ARTIFACTS or PLATFORM_ARTIFACTS."""
     group_dir = repo.joinpath(*expected["group"].split("."))
     version = expected["version"]
     problems: list[str] = []
@@ -262,6 +265,11 @@ def publish_problems(repo: Path, expected: dict) -> list[str]:
         problems.append(f"the build publishes the resource artifacts {sorted(resources)}, not {list(RESOURCE_ARTIFACTS)}")
     for artifact in RESOURCE_ARTIFACTS:
         require(artifact, ("module", "pom", "jar"))
+    platforms = expected.get("platforms", [])
+    if sorted(platforms) != sorted(PLATFORM_ARTIFACTS):
+        problems.append(f"the build publishes the platforms {sorted(platforms)}, not {list(PLATFORM_ARTIFACTS)}")
+    for artifact in PLATFORM_ARTIFACTS:
+        require(artifact, ("module", "pom"))
     require(expected["bom"], ("module", "pom"))
     return problems
 
@@ -276,7 +284,7 @@ def write_publication(repo: Path, group: str, artifact: str, version: str, exten
 def publish_check_self_test() -> list[str]:
     """What publish_problems misjudges among its fixtures: a complete repository, a module whose build
     dropped its iOS targets (so the build's own model expects none), a resource artifact without its .jar,
-    and a build that no longer lists a resource artifact."""
+    a build that no longer lists a resource artifact, and a platform that was not published."""
     group, version = "io.example", "2.0"
     every_target = ["android", "desktop", "iosarm64", "iossimulatorarm64"]
     problems: list[str] = []
@@ -285,12 +293,15 @@ def publish_check_self_test() -> list[str]:
             name: str,
             targets: list[str],
             resource: tuple[str, ...] = ("module", "pom", "jar"),
+            platforms: tuple[str, ...] = PLATFORM_ARTIFACTS,
         ) -> Path:
             repo = Path(scratch) / name
             for artifact in ("lib", "bom"):
                 write_publication(repo, group, artifact, version, ("module", "pom"))
             for artifact in RESOURCE_ARTIFACTS:
                 write_publication(repo, group, artifact, version, resource)
+            for artifact in platforms:
+                write_publication(repo, group, artifact, version, ("module", "pom"))
             for target in targets:
                 write_publication(repo, group, f"lib-{target}", version, ("module", "pom"))
             return repo
@@ -302,6 +313,7 @@ def publish_check_self_test() -> list[str]:
                 "modules": {"lib": targets},
                 "resourceArtifacts": list(resources),
                 "bom": "bom",
+                "platforms": list(PLATFORM_ARTIFACTS),
             }
 
         found = publish_problems(repository("complete", every_target), expected(every_target))
@@ -317,6 +329,9 @@ def publish_check_self_test() -> list[str]:
         found = publish_problems(repository("unlisted", every_target), expected(every_target, ()))
         if len(found) != 1 or "resource artifacts" not in found[0]:
             problems.append(f"a build that no longer lists a resource artifact is misjudged: {found}")
+        found = publish_problems(repository("no-platform", every_target, platforms=()), expected(every_target))
+        if len(found) != 2 * len(PLATFORM_ARTIFACTS) or not all("has no ." in p for p in found):
+            problems.append(f"a platform that was not published is misjudged: {found}")
     return problems
 
 

@@ -53,7 +53,7 @@ class DesktopCaptureOutputTest {
     private suspend fun TestScope.openEngine(
         config: CameraConfiguration = CameraConfiguration(),
         rigSetup: (DesktopEngineRig) -> Unit = {},
-        enumerate: () -> CameraCapabilities = { desktopCapabilities() },
+        enumerate: () -> CameraCapabilities = { desktopCapabilities(recording = true) },
         desired: (DesktopRecordingSteps) -> DesiredHardware = { it.desired },
         case: suspend (DesktopEngineRig, DesktopRecordingSteps, DesktopCameraEngine) -> Unit,
     ) {
@@ -185,7 +185,7 @@ class DesktopCaptureOutputTest {
                 mirrorFrontCamera = true
                 aspectRatio = AspectRatio.RATIO_4_3
             },
-            enumerate = { desktopCapabilities(listOf(front)) },
+            enumerate = { desktopCapabilities(listOf(front), recording = true) },
             desired = { DesktopRecordingSteps.desiredOn(CameraSelection.ById(front.id)) },
         ) { rig, _, sut ->
             val file = File(engineCapture(rig, sut).path)

@@ -3,7 +3,6 @@
 package dev.kashifmehmood.camerak.controller
 
 import dev.kashifmehmood.camerak.capabilities.LensInfo
-import dev.kashifmehmood.camerak.capabilities.capabilitiesOf
 import dev.kashifmehmood.camerak.capture.RecordedVideo
 import dev.kashifmehmood.camerak.engine.CameraSelection
 import dev.kashifmehmood.camerak.enums.AspectRatio
@@ -73,7 +72,7 @@ class RecordedFrameGeometryTest {
                 aspectRatio = ratio
                 mirrorFrontCamera = true
             },
-            enumerate = { capabilitiesOf(listOf(camera)) },
+            enumerate = { desktopCapabilities(listOf(camera), recording = true) },
         )
         try {
             steps.open(sut, DesktopRecordingSteps.desiredOn(CameraSelection.ById(camera.id)))

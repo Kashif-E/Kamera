@@ -488,6 +488,8 @@ class DocsApiTest {
         /** §9.4: the plugins' 2.0 artifact ids. Their 1.x ids are not relocated. */
         val PLUGIN_ARTIFACT_IDS = setOf("camerak-media-saver", "camerak-qr-scanner", "camerak-ocr", "camerak-analyzer")
 
-        val ARTIFACT_IDS = setOf("camerak", "camerak-core", "camerak-testing", "camerak-bom") + PLUGIN_ARTIFACT_IDS
+        val ARTIFACT_IDS =
+            setOf("camerak", "camerak-core", "camerak-testing", "camerak-bom", "camerak-windows-arm64") +
+                PLUGIN_ARTIFACT_IDS
     }
 }

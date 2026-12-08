@@ -72,6 +72,11 @@ tasks.named("spotlessCheck") { group = lintGroup }
 
 val bomModule = "camerak-bom"
 
+// Published platforms besides the BOM, which are opt-in and which the BOM does not manage. They take the
+// coordinates, the publish step and the POM checks. camerak-windows-arm64 pins the desktop bytedeco
+// bindings to the 1.5.15 snapshots, the first with windows-arm64 natives (#209).
+val platformModules = listOf("camerak-windows-arm64")
+
 // The published modules' shared setup (targets, Java 17, explicit API mode, the ABI check, the SDK levels,
 // Dokka, publishing) is build-logic's convention plugins: camerak.kmp-library and camerak.publish
 // (scripts/check_repo_policy.py module_build_files_use_convention_plugins).
@@ -114,7 +119,7 @@ extra["javacppPlatform"] =
 // One version and group for every published module, from gradle.properties (vanniktech reads the
 // same keys for the published coordinates). Nothing publishes under LEGACY_GROUP, the 1.x group.
 subprojects {
-    if (name in publishedModules + resourceModules || name == bomModule) {
+    if (name in publishedModules + resourceModules + platformModules || name == bomModule) {
         group = providers.gradleProperty("GROUP").get()
         version = providers.gradleProperty("VERSION_NAME").get()
     }
@@ -131,6 +136,25 @@ project(":$bomModule") {
         }
     }
 }
+
+// -Pcamerak.bytedecoSnapshot: every desktop test runs on the bindings camerak-windows-arm64 pins, from the
+// snapshot repository settings.gradle.kts adds under the same property (#209; desktop.yml's Windows on
+// ARM job). The natives the tests add move with them: the platform's strict versions override theirs.
+// javacv's encoder cannot start on these bindings (bytedeco/javacv#2392), so the two tests that encode
+// with it are left out; DesktopAudioEncodeTest.theEncoderStartsExactlyWhereTheProbeSaysItDoes still runs.
+if (providers.gradleProperty("camerak.bytedecoSnapshot").isPresent) {
+    val snapshotPlatform = project(":camerak-windows-arm64")
+    subprojects {
+        configurations.matching { it.name == "desktopTestImplementation" }.configureEach {
+            dependencies.add(project.dependencies.platform(snapshotPlatform))
+        }
+        tasks.matching { it.name == "desktopTest" }.configureEach {
+            (this as Test).filter.excludeTestsMatching(
+                "dev.kashifmehmood.camerak.controller.DesktopAudioEncodeTest.aRecording*",
+            )
+        }
+    }
+}
 // The publish step of scripts/verify.sh --full: every published module and the BOM publish, unsigned, to a scratch repository under build/verify, and verify_report.py checks
 // that every coordinate in publishedCoordinatesFile is there. Compiling the tests never builds what a
 // release uploads (the metadata compilations behind each root artifact), so only publishing shows it.
@@ -139,7 +163,7 @@ val verifyPublishRepository = providers.gradleProperty("camerak.verify.publishRe
 val verifyPublishRepositoryName = "verifyScratch"
 val publishedCoordinatesFile = layout.buildDirectory.file("verify/published-coordinates.json")
 val publishingProjects =
-    (publishedModules + resourceModules).map { ":$it" } + ":$bomModule"
+    (publishedModules + resourceModules + platformModules).map { ":$it" } + ":$bomModule"
 
 // UploadLibToCentral.yml runs publishLibraries: one Central Portal deployment of everything under GROUP.
 val centralPublishTask = "publishAllPublicationsToMavenCentralRepository"
@@ -196,6 +220,7 @@ fun expectedPublishedCoordinates(): Map<String, Any> {
         "modules" to modules,
         "resourceArtifacts" to resourceModules.map(::pomArtifactId),
         "bom" to pomArtifactId(bomModule),
+        "platforms" to platformModules.map(::pomArtifactId),
     )
 }
 
@@ -2176,12 +2201,17 @@ tasks.register("checkReleaseMetadata") {
             resourceModules.associateWith {
                 project(":$it").layout.buildDirectory.file("publications/maven/pom-default.xml")
             }
+    dependsOn(platformModules.map { ":$it:generatePomFileForMavenPublication" })
+    val platformPomFiles =
+        platformModules.associateWith {
+            project(":$it").layout.buildDirectory.file("publications/maven/pom-default.xml")
+        }
     val bomProject = findProject(":$bomModule")
     if (bomProject != null) dependsOn(":$bomModule:generatePomFileForMavenPublication")
     val bomPomFile = bomProject?.layout?.buildDirectory?.file("publications/maven/pom-default.xml")
     val gradleCoordinates =
         provider {
-            (publishedModules + resourceModules + listOfNotNull(bomProject?.name)).associateWith {
+            (publishedModules + resourceModules + platformModules + listOfNotNull(bomProject?.name)).associateWith {
                 project(":$it").let { p ->
                     "${p.group}:${p.version}"
                 }
@@ -2197,9 +2227,15 @@ tasks.register("checkReleaseMetadata") {
                 .parse(file)
                 .documentElement
         val libraryPoms = pomFiles.mapValues { (_, file) -> parsePom(file.get().asFile) }
+        val platformPoms = platformPomFiles.mapValues { (_, file) -> parsePom(file.get().asFile) }
         val bomPom = bomPomFile?.get()?.asFile?.let(::parsePom)
-        val poms = libraryPoms + listOfNotNull(bomPom?.let { bomModule to it })
+        val poms = libraryPoms + platformPoms + listOfNotNull(bomPom?.let { bomModule to it })
         val problems = mutableListOf<String>()
+        platformPoms.forEach { (module, pom) ->
+            if (pomField(pom, "packaging") != "pom") {
+                problems += "$module: POM packaging is ${pomField(pom, "packaging")}, not pom"
+            }
+        }
         if (bomPom == null) {
             problems += "no :$bomModule module publishes a BOM, so consumers can mix core and plugin versions"
         } else {
@@ -2322,11 +2358,12 @@ tasks.register("checkLicenseMetadata") {
     dependsOn(publishedModules.map { ":$it:generatePomFileForKotlinMultiplatformPublication" })
     dependsOn(resourceModules.map { ":$it:generatePomFileForMavenPublication" })
     dependsOn(":$bomModule:generatePomFileForMavenPublication")
+    dependsOn(platformModules.map { ":$it:generatePomFileForMavenPublication" })
     val pomFiles =
         publishedModules.associateWith {
             project(":$it").layout.buildDirectory.file("publications/kotlinMultiplatform/pom-default.xml")
         } +
-            resourceModules.associateWith {
+            (resourceModules + platformModules).associateWith {
                 project(":$it").layout.buildDirectory.file("publications/maven/pom-default.xml")
             } + (bomModule to project(":$bomModule").layout.buildDirectory.file("publications/maven/pom-default.xml"))
     val licenseFile = layout.projectDirectory.file("LICENSE").asFile

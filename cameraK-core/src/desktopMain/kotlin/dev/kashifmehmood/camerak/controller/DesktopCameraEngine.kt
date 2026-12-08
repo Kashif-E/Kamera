@@ -42,6 +42,7 @@ import dev.kashifmehmood.camerak.utils.CameraKEngineApi
 import dev.kashifmehmood.camerak.utils.CameraKLogger
 import dev.kashifmehmood.camerak.video.VideoConfiguration
 import dev.kashifmehmood.camerak.video.VideoQuality
+import dev.kashifmehmood.camerak.video.qualityToRecord
 import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -104,7 +105,9 @@ internal val RECOVERY_TIMEOUT: Duration = 10.seconds
  * `outputDirectory`, used as given, else `Documents/CameraK` under the user's home (gallery
  * publishing is the media saver's, §6.1); recordings under their own `outputDirectory`,
  * else the configuration's, else the user's movies folder. HEIC is not a desktop format, so a start
- * configured with it fails with `Unsupported(IMAGE_FORMAT)`. A recording ([DesktopRecording]) with
+ * configured with it fails with `Unsupported(IMAGE_FORMAT)`. A recording of a quality the
+ * capabilities lack fails with `Unsupported(VIDEO_QUALITY)`: every quality is there unless the
+ * recorder cannot start on these FFmpeg bindings ([desktopRecordingWorks]). A recording ([DesktopRecording]) with
  * `enableAudio` records the default microphone ([DesktopMedia.microphone]): `Unsupported(AUDIO)`
  * when there is none and `Hardware` when it does not open, before any file exists. It enforces its limits itself, yields one
  * `Finalized` in [recordingEvents], and is finalized before the camera closes on [stop] or [close]
@@ -776,6 +779,9 @@ internal class DesktopCameraEngine(
 
     // The microphone first, for a recording with audio, then the output file and an unstarted recorder for it.
     private fun newRecording(video: VideoConfiguration): CameraKResult<DesktopRecording> {
+        if (video.qualityToRecord(capabilitiesNow().supportedVideoQualities) == null) {
+            return unsupported(CameraFeature.VIDEO_QUALITY)
+        }
         val microphone = if (video.enableAudio) {
             when (val opened = openMicrophone()) {
                 is CameraKResult.Failure -> return opened
@@ -988,18 +994,22 @@ internal fun desktopLensInfo(): LensInfo = LensInfo(
  * JPEG and PNG stills without HEIC, and all four video qualities with the quality's bitrate as the
  * encoder's target (D3', §6.3). The recording has the blitted frame's size, which `RecordedVideo`
  * reports. Every aspect ratio, 1:1 included, is a crop in the producer's blit, and analysis frames
- * come in either format (D4').
+ * come in either format (D4'). Without [recording] (FFmpeg bindings javacv's recorder cannot start
+ * on, [desktopRecordingWorks]) there is no video quality, bitrate or pause and resume.
  */
-internal fun desktopCapabilities(lenses: List<LensInfo> = listOf(desktopLensInfo())): CameraCapabilities {
+internal fun desktopCapabilities(
+    lenses: List<LensInfo> = listOf(desktopLensInfo()),
+    recording: Boolean = desktopRecordingWorks,
+): CameraCapabilities {
     val plain = capabilitiesOf(lenses)
     val ids = plain.allLenses.map { it.id }
     return CameraCapabilities(
         allLenses = plain.allLenses,
         flashModes = ids.associateWith { plain.supportedFlashModes(it) },
         torchModes = ids.associateWith { plain.supportedTorchModes(it) },
-        supportsPauseResume = true,
-        supportedVideoQualities = VideoQuality.entries.toSet(),
-        supportsVideoBitrate = true,
+        supportsPauseResume = recording,
+        supportedVideoQualities = if (recording) VideoQuality.entries.toSet() else emptySet(),
+        supportsVideoBitrate = recording,
         supportedAspectRatios = AspectRatio.entries.toSet(),
         supportedImageFormats = setOf(ImageFormat.JPEG, ImageFormat.PNG),
         supportedAnalysisFormats = FrameFormat.entries.toSet(),

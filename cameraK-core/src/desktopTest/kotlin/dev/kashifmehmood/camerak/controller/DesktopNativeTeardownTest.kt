@@ -59,6 +59,8 @@ class DesktopNativeTeardownTest {
         CameraKEnvironment(CameraKDispatchers(main = Dispatchers.Default, default = Dispatchers.Default)),
         CustomGrabberSource(grabber),
         authorization = { PermissionStatus.Granted },
+        // The fakes record whatever FFmpeg bindings the tests run on.
+        enumerate = { desktopCapabilities(recording = true) },
         media = DesktopMedia(userHome = home, recorderFactory = { _, _, _ -> nextRecorder() }),
     )
 

@@ -3,7 +3,6 @@
 package dev.kashifmehmood.camerak.controller
 
 import dev.kashifmehmood.camerak.capabilities.LensInfo
-import dev.kashifmehmood.camerak.capabilities.capabilitiesOf
 import dev.kashifmehmood.camerak.capture.CapturedImage
 import dev.kashifmehmood.camerak.capture.RecordedVideo
 import dev.kashifmehmood.camerak.engine.CameraSelection
@@ -99,7 +98,7 @@ class BlitTest {
         val steps = DesktopRecordingSteps(this, rig)
         val sut = rig.engine(
             config.copy { analysisFormat = FrameFormat.RGBA_8888 },
-            enumerate = { capabilitiesOf(listOf(camera)) },
+            enumerate = { desktopCapabilities(listOf(camera), recording = true) },
         )
         val analyzed = CopyOnWriteArrayList<Seen>()
         val registration = sut.frames.register(FrameSpec()) { frame ->

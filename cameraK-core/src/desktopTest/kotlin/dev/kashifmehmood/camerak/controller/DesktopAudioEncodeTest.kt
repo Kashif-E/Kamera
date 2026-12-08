@@ -12,6 +12,7 @@ import kotlin.math.sin
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /**
@@ -79,6 +80,20 @@ class DesktopAudioEncodeTest {
             val audioSeconds = decoded.toDouble() / grabber.sampleRate
             // AAC codes 1024-sample frames and primes the encoder with one: two frames either way.
             assertTrue(abs(audioSeconds - 1.0) <= 2 * 1024.0 / 48_000, "audio $audioSeconds s against 1 s of video")
+        }
+    }
+
+    // The probe the capabilities read, against the real encoder on these bindings: it records where the
+    // probe says it does and fails to link where the probe says it does not (FFmpeg 9 under javacv
+    // 1.5.14 or older, -Pcamerak.bytedecoSnapshot, which skips the two encodes beside this test).
+    @Test
+    fun theEncoderStartsExactlyWhereTheProbeSaysItDoes() {
+        val file = File(folder, "probe.mp4")
+        if (ffmpegRecorderLinks()) {
+            encodeOneSecond(file, audio = null)
+            assertTrue(file.length() > 0, "the encoder wrote nothing")
+        } else {
+            assertFailsWith<LinkageError> { encodeOneSecond(file, audio = null) }
         }
     }
 
