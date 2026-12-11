@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.0-rc04] - 2026-12-11
+
 ### Added
 - **Desktop: Windows on ARM, opt in** (#209): bytedeco's releases have no `windows-arm64` natives, so a desktop app on a Snapdragon laptop could not open the camera. The new `camerak-windows-arm64` platform pins javacv, javacpp and FFmpeg to bytedeco's 1.5.15 snapshots, the first with those natives; the app adds bytedeco's snapshot repository and the `windows-arm64` classifier jars. Recording works there: javacv 1.5.15 starts its encoder on FFmpeg 9 (bytedeco/javacv#2392), where 1.5.14's cannot (FFmpeg 9 dropped `AVCodec.supported_framerates`). The engine probes the pair once, so an app that puts FFmpeg 9 under an older javacv gets no video qualities and `startRecording` returns `Unsupported(VIDEO_QUALITY)` instead of throwing `NoSuchMethodError`. OCR has no `windows-arm64` natives. See the installation guide, "Windows on ARM". The desktop workflow runs the JVM tests on a `windows-11-arm` runner on this platform.
 
