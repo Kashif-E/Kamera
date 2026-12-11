@@ -140,18 +140,11 @@ project(":$bomModule") {
 // -Pcamerak.bytedecoSnapshot: every desktop test runs on the bindings camerak-windows-arm64 pins, from the
 // snapshot repository settings.gradle.kts adds under the same property (#209; desktop.yml's Windows on
 // ARM job). The natives the tests add move with them: the platform's strict versions override theirs.
-// javacv's encoder cannot start on these bindings (bytedeco/javacv#2392), so the two tests that encode
-// with it are left out; DesktopAudioEncodeTest.theEncoderStartsExactlyWhereTheProbeSaysItDoes still runs.
 if (providers.gradleProperty("camerak.bytedecoSnapshot").isPresent) {
     val snapshotPlatform = project(":camerak-windows-arm64")
     subprojects {
         configurations.matching { it.name == "desktopTestImplementation" }.configureEach {
             dependencies.add(project.dependencies.platform(snapshotPlatform))
-        }
-        tasks.matching { it.name == "desktopTest" }.configureEach {
-            (this as Test).filter.excludeTestsMatching(
-                "dev.kashifmehmood.camerak.controller.DesktopAudioEncodeTest.aRecording*",
-            )
         }
     }
 }

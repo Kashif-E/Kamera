@@ -85,7 +85,7 @@ class DesktopAudioEncodeTest {
 
     // The probe the capabilities read, against the real encoder on these bindings: it records where the
     // probe says it does and fails to link where the probe says it does not (FFmpeg 9 under javacv
-    // 1.5.14 or older, -Pcamerak.bytedecoSnapshot, which skips the two encodes beside this test).
+    // 1.5.14 or older). Both the released train and -Pcamerak.bytedecoSnapshot take the first branch.
     @Test
     fun theEncoderStartsExactlyWhereTheProbeSaysItDoes() {
         val file = File(folder, "probe.mp4")
