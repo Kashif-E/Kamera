@@ -29,7 +29,7 @@ jetbrains-lifecycle = "2.9.6"
 androidx-tracing = "1.2.0"
 # The JavaCPP release train: javacv and javacpp carry its number, each preset binding its native
 # library's version before it. These are the Java bindings only; apps add the natives they ship.
-javacpp = "1.5.12"
+javacpp = "1.5.14"
 ffmpeg = "7.1.1-1.5.12"
 # The first train with windows-arm64 natives, published only as snapshots so far: what the opt-in
 # camerak-windows-arm64 platform pins, and -Pcamerak.bytedecoSnapshot tests on (#209).
