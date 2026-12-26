@@ -235,7 +235,7 @@ PUBLISHED_TARGETS = ("android", "desktop", "iosarm64", "iossimulatorarm64")
 RESOURCE_ARTIFACTS = ("camerak-ocr-tessdata-eng",)
 # Published platforms besides the BOM (the build's platformModules): a root artifact with a .module and
 # a .pom. Fixed here for the same reason.
-PLATFORM_ARTIFACTS = ("camerak-windows-arm64",)
+PLATFORM_ARTIFACTS: tuple[str, ...] = ()
 
 
 def publish_problems(repo: Path, expected: dict) -> list[str]:

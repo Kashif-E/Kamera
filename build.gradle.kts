@@ -73,9 +73,11 @@ tasks.named("spotlessCheck") { group = lintGroup }
 val bomModule = "camerak-bom"
 
 // Published platforms besides the BOM, which are opt-in and which the BOM does not manage. They take the
-// coordinates, the publish step and the POM checks. camerak-windows-arm64 pins the desktop bytedeco
-// bindings to the 1.5.15 snapshots, the first with windows-arm64 natives (#209).
-val platformModules = listOf("camerak-windows-arm64")
+// coordinates, the publish step and the POM checks. None at present: camerak-windows-arm64 pins the
+// desktop bytedeco bindings to the 1.5.15 snapshots (#209), and Maven Central refuses a release whose
+// POM pins snapshots ("Dependency management dependencies to SNAPSHOT versions not allowed"), so it
+// stays unpublished, for -Pcamerak.bytedecoSnapshot, until bytedeco releases 1.5.15.
+val platformModules = emptyList<String>()
 
 // The published modules' shared setup (targets, Java 17, explicit API mode, the ABI check, the SDK levels,
 // Dokka, publishing) is build-logic's convention plugins: camerak.kmp-library and camerak.publish

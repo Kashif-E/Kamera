@@ -32,7 +32,7 @@ androidx-tracing = "1.2.0"
 javacpp = "1.5.12"
 ffmpeg = "7.1.1-1.5.12"
 # The first train with windows-arm64 natives, published only as snapshots so far: what the opt-in
-# camerak-windows-arm64 platform pins, and -Pcamerak.bytedecoSnapshot tests on (#209).
+# camerak-windows-arm64 platform pins (unpublished), and -Pcamerak.bytedecoSnapshot tests on (#209).
 bytedecoSnapshot-javacpp = "1.5.15-SNAPSHOT"
 bytedecoSnapshot-javacv = "1.5.15-SNAPSHOT"
 bytedecoSnapshot-ffmpeg = "9.0.2-1.5.15-SNAPSHOT"

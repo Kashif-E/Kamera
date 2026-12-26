@@ -204,7 +204,7 @@ macOS CameraK asks for the microphone, which shows the system's prompt, the firs
 
 #### Windows on ARM
 
-bytedeco's releases (1.5.12 to 1.5.14) have no `windows-arm64` natives; its 1.5.15 snapshots do. The opt-in `camerak-windows-arm64` platform pins javacv, javacpp and FFmpeg to those snapshots. Add bytedeco's snapshot repository, for its group only:
+bytedeco's releases (1.5.12 to 1.5.14) have no `windows-arm64` natives; its 1.5.15 snapshots do. A build for Windows on ARM pins javacv, javacpp and FFmpeg to those snapshots itself: CameraK publishes no platform for it, because Maven Central refuses a release that pins snapshots. Add bytedeco's snapshot repository, for its group only:
 
 ```kotlin
 // settings.gradle.kts
@@ -221,24 +221,27 @@ dependencyResolutionManagement {
 }
 ```
 
-then the platform and the natives:
+then the snapshots and their natives. Gradle takes these versions over the older ones CameraK
+depends on, since they are higher:
 
 ```kotlin
 // desktopMain, in the build you ship to Windows on ARM
-implementation(platform("dev.kashifmehmood:camerak-windows-arm64:2.0.0"))
+implementation("org.bytedeco:javacv:1.5.15-SNAPSHOT")
+implementation("org.bytedeco:javacpp:1.5.15-SNAPSHOT")
+implementation("org.bytedeco:ffmpeg:9.0.2-1.5.15-SNAPSHOT")
 runtimeOnly("org.bytedeco:javacpp:1.5.15-SNAPSHOT:windows-arm64")
 runtimeOnly("org.bytedeco:ffmpeg:9.0.2-1.5.15-SNAPSHOT:windows-arm64")
 ```
 
 What it costs:
 
-- **It pins every desktop OS in that build.** A platform applies to the whole desktop classpath, so a macOS or Linux build that includes it also runs on the snapshots. Add it only in the build you ship to Windows on ARM, for example behind a Gradle property.
+- **They pin every desktop OS in that build.** The versions apply to the whole desktop classpath, so a macOS or Linux build that includes them also runs on the snapshots. Add them only in the build you ship to Windows on ARM, for example behind a Gradle property.
 - **Snapshots move.** bytedeco republishes them, and Maven Central deletes snapshots after 90 days, so a build that resolved today may not resolve later. If the app uses Gradle dependency verification, trust the snapshots by version (`<trust group="org.bytedeco" version=".*-SNAPSHOT" regex="true"/>`), since their checksums change with every publish.
 - **No OCR.** Tesseract has no `windows-arm64` natives, so `camerak-ocr` fails with `NativeLibraryMissing`.
 
-CI runs CameraK's desktop tests on a Windows on ARM runner with this platform. That runner has no camera, so opening a real camera on Windows on ARM has not been tested yet.
+CI runs CameraK's desktop tests on a Windows on ARM runner on these snapshots. That runner has no camera, so opening a real camera on Windows on ARM has not been tested yet.
 
-The platform goes away once bytedeco releases 1.5.15.
+Once bytedeco releases 1.5.15, a CameraK release moves to it and these lines go.
 
 ## Step 3: Check the setup
 
