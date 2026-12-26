@@ -40,6 +40,7 @@ start with `CameraKError.Unsupported(feature)`; `holder.capabilities` lists what
 | `targetOrientation` | `DeviceOrientation?` | `null` | Fixes the orientation of captures and recordings; null follows the device |
 | `outputDirectory` | `String?` | `null` | Where captures (and by default recordings) are written; null is app-owned storage |
 | `mirrorFrontCamera` | `Boolean` | `false` | Mirror front-camera captures to match the preview |
+| `suppressShutterSound` | `Boolean` | `false` | Capture without the shutter sound where the platform allows it (iOS 18 and later, outside regions that require it); see [Camera Capture](../guides/camera-capture.md#without-the-shutter-sound) |
 | `frameAnalysis` | `Boolean` | `false` | Bind the analysis output at start; set for you when a plugin that reads frames is passed at creation |
 | `analysisResolution` | `Resolution?` | `null` | The size analysis frames are asked for |
 | `analysisFormat` | `FrameFormat` | `YUV_420` | `YUV_420` or `RGBA_8888` |

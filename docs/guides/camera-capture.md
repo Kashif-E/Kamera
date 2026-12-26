@@ -116,6 +116,24 @@ offers HEVC; elsewhere the start, or on iOS the capture, fails with `Unsupported
 `holder.capabilities.value.supportedImageFormats` lists what the platform writes. On Android a PNG
 capture is decoded from CameraX's JPEG and written upright, which takes longer than a JPEG.
 
+## Without the shutter sound
+
+```kotlin
+val holder = rememberCameraKStateHolder(
+    CameraConfiguration { suppressShutterSound = true },
+)
+val silent = holder.capabilities.collectAsState().value.supportsShutterSoundSuppression
+```
+
+Only iOS plays a shutter sound of its own. From iOS 18 `suppressShutterSound` turns it off where
+the photo output allows it, which it does not in regions whose law requires the sound; on iOS 16
+and 17, and in those regions, captures still play it, and the start does not fail. Android and
+desktop play no sound, so their captures are silent either way. On Android
+`supportsShutterSoundSuppression` is false in a region that requires a sound
+(`CameraInfo.mustPlayShutterSound`), and playing one there, for instance with `MediaActionSound`,
+is the app's job. An app that plays its own sound can play it when `supportsShutterSoundSuppression`
+is true, and leave it to the platform otherwise.
+
 ## Next Steps
 
 - [Flash and Torch](flash-and-torch.md)

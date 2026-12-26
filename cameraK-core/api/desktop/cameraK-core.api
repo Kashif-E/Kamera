@@ -1,7 +1,7 @@
 public final class dev/kashifmehmood/camerak/capabilities/CameraCapabilities {
 	public static final field Companion Ldev/kashifmehmood/camerak/capabilities/CameraCapabilities$Companion;
-	public fun <init> (Ljava/util/List;Ljava/util/Map;Ljava/util/Map;ZLjava/util/Set;ZLjava/util/Set;Ljava/util/Set;Ljava/util/Set;ZLjava/util/Set;Ljava/util/Map;Ljava/util/Map;)V
-	public synthetic fun <init> (Ljava/util/List;Ljava/util/Map;Ljava/util/Map;ZLjava/util/Set;ZLjava/util/Set;Ljava/util/Set;Ljava/util/Set;ZLjava/util/Set;Ljava/util/Map;Ljava/util/Map;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun <init> (Ljava/util/List;Ljava/util/Map;Ljava/util/Map;ZLjava/util/Set;ZLjava/util/Set;Ljava/util/Set;Ljava/util/Set;ZLjava/util/Set;Ljava/util/Map;Ljava/util/Map;Z)V
+	public synthetic fun <init> (Ljava/util/List;Ljava/util/Map;Ljava/util/Map;ZLjava/util/Set;ZLjava/util/Set;Ljava/util/Set;Ljava/util/Set;ZLjava/util/Set;Ljava/util/Map;Ljava/util/Map;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun availableDeviceTypes (Ldev/kashifmehmood/camerak/enums/CameraLens;)Ljava/util/Set;
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun exposureCompensationRange (Ljava/lang/String;)Lkotlin/ranges/IntRange;
@@ -13,6 +13,7 @@ public final class dev/kashifmehmood/camerak/capabilities/CameraCapabilities {
 	public final fun getSupportedImageFormats ()Ljava/util/Set;
 	public final fun getSupportedVideoQualities ()Ljava/util/Set;
 	public final fun getSupportsPauseResume ()Z
+	public final fun getSupportsShutterSoundSuppression ()Z
 	public final fun getSupportsSquareCapture ()Z
 	public final fun getSupportsVideoBitrate ()Z
 	public fun hashCode ()I
@@ -996,6 +997,7 @@ public final class dev/kashifmehmood/camerak/state/CameraConfiguration {
 	public final fun getMirrorFrontCamera ()Z
 	public final fun getOutputDirectory ()Ljava/lang/String;
 	public final fun getQualityPrioritization ()Ldev/kashifmehmood/camerak/enums/QualityPrioritization;
+	public final fun getSuppressShutterSound ()Z
 	public final fun getTargetOrientation ()Ldev/kashifmehmood/camerak/enums/DeviceOrientation;
 	public final fun getTargetResolution ()Ldev/kashifmehmood/camerak/state/Resolution;
 	public final fun getTorchMode ()Ldev/kashifmehmood/camerak/enums/TorchMode;
@@ -1018,6 +1020,7 @@ public final class dev/kashifmehmood/camerak/state/CameraConfiguration$Builder {
 	public final fun getMirrorFrontCamera ()Z
 	public final fun getOutputDirectory ()Ljava/lang/String;
 	public final fun getQualityPrioritization ()Ldev/kashifmehmood/camerak/enums/QualityPrioritization;
+	public final fun getSuppressShutterSound ()Z
 	public final fun getTargetOrientation ()Ldev/kashifmehmood/camerak/enums/DeviceOrientation;
 	public final fun getTargetResolution ()Ldev/kashifmehmood/camerak/state/Resolution;
 	public final fun getTorchMode ()Ldev/kashifmehmood/camerak/enums/TorchMode;
@@ -1035,6 +1038,7 @@ public final class dev/kashifmehmood/camerak/state/CameraConfiguration$Builder {
 	public final fun setMirrorFrontCamera (Z)V
 	public final fun setOutputDirectory (Ljava/lang/String;)V
 	public final fun setQualityPrioritization (Ldev/kashifmehmood/camerak/enums/QualityPrioritization;)V
+	public final fun setSuppressShutterSound (Z)V
 	public final fun setTargetOrientation (Ldev/kashifmehmood/camerak/enums/DeviceOrientation;)V
 	public final fun setTargetResolution (Ldev/kashifmehmood/camerak/state/Resolution;)V
 	public final fun setTorchMode (Ldev/kashifmehmood/camerak/enums/TorchMode;)V

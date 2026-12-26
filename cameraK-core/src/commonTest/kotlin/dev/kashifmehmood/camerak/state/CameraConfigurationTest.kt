@@ -41,6 +41,7 @@ class CameraConfigurationTest {
         assertEquals(CameraDefaults.TARGET_ORIENTATION, config.targetOrientation, "targetOrientation")
         assertEquals(CameraDefaults.OUTPUT_DIRECTORY, config.outputDirectory, "outputDirectory")
         assertEquals(CameraDefaults.MIRROR_FRONT_CAMERA, config.mirrorFrontCamera, "mirrorFrontCamera")
+        assertEquals(CameraDefaults.SUPPRESS_SHUTTER_SOUND, config.suppressShutterSound, "suppressShutterSound")
         assertEquals(CameraDefaults.FRAME_ANALYSIS, config.frameAnalysis, "frameAnalysis")
         assertEquals(CameraDefaults.ANALYSIS_RESOLUTION, config.analysisResolution, "analysisResolution")
         assertEquals(CameraDefaults.ANALYSIS_FORMAT, config.analysisFormat, "analysisFormat")
@@ -48,6 +49,7 @@ class CameraConfigurationTest {
         assertEquals(null, CameraDefaults.LENS)
         assertEquals(AspectRatio.RATIO_16_9, CameraDefaults.ASPECT_RATIO)
         assertEquals(0, CameraDefaults.EXPOSURE_COMPENSATION_INDEX, "the platform's default exposure")
+        assertEquals(false, CameraDefaults.SUPPRESS_SHUTTER_SOUND, "captures sound as the platform plays them")
     }
 
     @Test
@@ -95,6 +97,7 @@ class CameraConfigurationTest {
             "targetOrientation" to { targetOrientation = DeviceOrientation.LANDSCAPE_LEFT },
             "outputDirectory" to { outputDirectory = "/app/files/shots" },
             "mirrorFrontCamera" to { mirrorFrontCamera = true },
+            "suppressShutterSound" to { suppressShutterSound = true },
             "frameAnalysis" to { frameAnalysis = true },
             "analysisResolution" to { analysisResolution = Resolution(640, 480) },
             "analysisFormat" to { analysisFormat = FrameFormat.RGBA_8888 },

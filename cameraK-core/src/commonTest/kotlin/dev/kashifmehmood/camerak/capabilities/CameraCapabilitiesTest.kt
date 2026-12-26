@@ -75,6 +75,7 @@ class CameraCapabilitiesTest {
         )
         assertFalse(given.supportsSquareCapture, "square capture")
         assertEquals(emptySet(), given.supportedAnalysisFormats, "analysis formats")
+        assertFalse(given.supportsShutterSoundSuppression, "shutter sound suppression")
     }
 
     @Test
@@ -119,6 +120,7 @@ class CameraCapabilitiesTest {
             supportedImageFormats = setOf(ImageFormat.JPEG, ImageFormat.PNG),
             supportedAnalysisFormats = setOf(FrameFormat.YUV_420, FrameFormat.RGBA_8888),
             supportsSquareCapture = true,
+            supportsShutterSoundSuppression = true,
         )
         // The caller's collections change afterwards; the capabilities must not.
         lenses.clear()
@@ -135,6 +137,7 @@ class CameraCapabilitiesTest {
         assertEquals(setOf(ImageFormat.JPEG, ImageFormat.PNG), given.supportedImageFormats)
         assertEquals(setOf(FrameFormat.YUV_420, FrameFormat.RGBA_8888), given.supportedAnalysisFormats)
         assertTrue(given.supportsSquareCapture)
+        assertTrue(given.supportsShutterSoundSuppression)
     }
 
     @Test
@@ -158,6 +161,7 @@ class CameraCapabilitiesTest {
             "a focus point camera" to full(focusPointCameras = emptySet()),
             "an exposure range" to full(exposureRanges = mapOf("0" to -2..2)),
             "an exposure step" to full(exposureSteps = mapOf("0" to 0.5f)),
+            "shutter sound suppression" to full(supportsShutterSoundSuppression = false),
         )
         variants.forEach { (member, variant) ->
             assertNotEquals(full(), variant, "capabilities that differ only in $member compared equal")
@@ -178,6 +182,7 @@ class CameraCapabilitiesTest {
         focusPointCameras: Set<String> = setOf("0"),
         exposureRanges: Map<String, IntRange> = mapOf("0" to -4..4),
         exposureSteps: Map<String, Float> = mapOf("0" to 0.25f),
+        supportsShutterSoundSuppression: Boolean = true,
     ) = CameraCapabilities(
         allLenses = lenses,
         flashModes = flashModes,
@@ -192,6 +197,7 @@ class CameraCapabilitiesTest {
         focusPointCameras = focusPointCameras,
         exposureCompensationRanges = exposureRanges,
         exposureCompensationSteps = exposureSteps,
+        supportsShutterSoundSuppression = supportsShutterSoundSuppression,
     )
 
     @Test

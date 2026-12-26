@@ -62,6 +62,22 @@ internal class StillCapture(
     @Volatile
     var turnsDeferredStartOff: Boolean = false
 
+    /**
+     * Whether the photo output may be asked about shutter sound suppression: iOS 18 and later, where
+     * the selectors exist; the engine sets it.
+     */
+    @Volatile
+    var shutterSoundSuppressionAvailable: Boolean = false
+
+    /** Whether captures ask for no shutter sound where the photo output can suppress it. */
+    @Volatile
+    var suppressShutterSound: Boolean = false
+
+    /** Whether the photo output can capture without the shutter sound with the camera now in use. */
+    val canSuppressShutterSound: Boolean
+        get() = shutterSoundSuppressionAvailable &&
+            photoOutput?.let(photoCapturer::supportsShutterSoundSuppression) == true
+
     /** The flash mode captures request; a mode the photo output lacks is turned off at capture time. */
     @Volatile
     var flashMode: AVCaptureFlashMode = AVCaptureFlashModeAuto
@@ -169,7 +185,7 @@ internal class StillCapture(
     }
 
     /**
-     * New settings for one capture: codec, size, quality prioritization and flash. AVFoundation
+     * New settings for one capture: codec, size, quality prioritization, flash and shutter sound. AVFoundation
      * refuses a settings object it has seen before, so every capture (and every prepare) gets its own.
      */
     @OptIn(ExperimentalForeignApi::class)
@@ -184,6 +200,9 @@ internal class StillCapture(
         maxPhotoDimensions?.let { settings.maxPhotoDimensions = it.toCMVideoDimensions() }
         avQualityPrioritization?.let { settings.photoQualityPrioritization = it }
         settings.flashMode = supportedFlashMode(flashMode)
+        // Enabled on an output that cannot suppress the sound, the capture raises an exception Kotlin
+        // cannot catch (#212).
+        if (suppressShutterSound && canSuppressShutterSound) settings.shutterSoundSuppressionEnabled = true
 
         // Don't touch autoStillImageStabilizationEnabled: it's deprecated since iOS 13 and
         // setting it together with photoQualityPrioritization (set above) raises -17281

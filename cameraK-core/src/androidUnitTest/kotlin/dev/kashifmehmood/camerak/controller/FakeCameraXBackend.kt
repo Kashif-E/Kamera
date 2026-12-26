@@ -60,6 +60,11 @@ internal class FakeCameraXBackend : CameraXBackend {
     /** The consumer each ImageAnalysis currently delivers its frames to. */
     val analyzers = mutableMapOf<ImageAnalysis, ImageAnalysis.Analyzer>()
 
+    /** Whether the region requires a shutter sound, as CameraInfo.mustPlayShutterSound reports; throws when it is a failure. */
+    var shutterSoundRequired: () -> Boolean = { false }
+
+    override fun mustPlayShutterSound(): Boolean = shutterSoundRequired()
+
     /** When set, CameraX refuses to start a recording with this, as Recorder does when it is in use. */
     var startFailure: RuntimeException? = null
 

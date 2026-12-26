@@ -4,6 +4,7 @@ package dev.kashifmehmood.camerak.controller
 
 import dev.kashifmehmood.camerak.capture.CapturedImage
 import dev.kashifmehmood.camerak.engine.CameraKEnvironment
+import dev.kashifmehmood.camerak.engine.EngineRuntime
 import dev.kashifmehmood.camerak.engine.EngineState
 import dev.kashifmehmood.camerak.enums.AspectRatio
 import dev.kashifmehmood.camerak.enums.ImageFormat
@@ -41,6 +42,9 @@ internal class CaptureRig(
     targetResolution: Pair<Int, Int>? = null,
     /** The cameras the controller opens; [device] for every lens unless a test needs more than one. */
     cameraDevices: CameraDeviceProvider = CameraDeviceProvider { _, _ -> device },
+    suppressShutterSound: Boolean = false,
+    /** The iOS version the engine believes it runs on; null for the simulator's own. */
+    osVersion: Int? = null,
 ) {
     val session = RecordingSession()
     val capturer = FakePhotoCapturer()
@@ -63,8 +67,11 @@ internal class CaptureRig(
             this.aspectRatio = aspectRatio
             this.targetResolution = targetResolution?.let { Resolution(it.first, it.second) }
             this.outputDirectory = outputDirectory
+            this.suppressShutterSound = suppressShutterSound
         },
-        CameraKEnvironment(),
+        CameraKEnvironment().also { environment ->
+            if (osVersion != null) environment.runtime = EngineRuntime(osVersion = osVersion)
+        },
         custom,
         hasUsageDescription = hasUsageDescription,
     )

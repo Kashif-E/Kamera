@@ -89,6 +89,13 @@ class DesktopCapabilitiesTest {
         }
     }
 
+    /** Desktop capture plays no shutter sound, so every capture is already silent (#212). */
+    @Test
+    fun capturesAreSilent() {
+        assertTrue(desktopCapabilities().supportsShutterSoundSuppression, "with a recorder")
+        assertTrue(desktopCapabilities(recording = false).supportsShutterSoundSuppression, "without one")
+    }
+
     @Test
     fun imageFormatsJpegAndPngWithoutHeic() = runTest {
         val rig = DesktopEngineRig(testScheduler)

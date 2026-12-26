@@ -1014,5 +1014,7 @@ internal fun desktopCapabilities(
         supportedImageFormats = setOf(ImageFormat.JPEG, ImageFormat.PNG),
         supportedAnalysisFormats = FrameFormat.entries.toSet(),
         supportsSquareCapture = true,
+        // Desktop capture plays no shutter sound.
+        supportsShutterSoundSuppression = true,
     )
 }

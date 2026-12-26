@@ -49,9 +49,15 @@ internal class LensCatalog(
     private val _capabilities = MutableStateFlow(CameraCapabilities.EMPTY)
     val capabilities: StateFlow<CameraCapabilities> = _capabilities.asStateFlow()
 
+    // Whether the region lets a capture be silent, read once with the enumeration. Declared before it,
+    // which may run at once.
+    @Volatile
+    private var silentCapture: Boolean = false
+
     /** The enumeration, started at construction; a start or a switch waits for it before it resolves. */
     val enumeration: Deferred<CameraCapabilities> = scope.async(background) {
-        androidCapabilities(enumerateLenses()).also { _capabilities.value = it }
+        silentCapture = readSilentCapture()
+        androidCapabilities(enumerateLenses(), silentCapture = silentCapture).also { _capabilities.value = it }
     }
 
     // The bound camera's video qualities (§6.3), queried off Main after every bind.
@@ -174,7 +180,14 @@ internal class LensCatalog(
     }
 
     private fun publish(lenses: List<LensInfo>) {
-        _capabilities.value = androidCapabilities(lenses, boundQualities, metering)
+        _capabilities.value = androidCapabilities(lenses, boundQualities, metering, silentCapture)
+    }
+
+    private fun readSilentCapture(): Boolean = try {
+        !backend.mustPlayShutterSound()
+    } catch (e: Exception) {
+        CameraKLogger.e(TAG, "Reading whether the region requires a shutter sound failed", e)
+        false
     }
 
     private fun enumerateLenses(): List<LensInfo> = try {
@@ -192,12 +205,14 @@ internal class LensCatalog(
  * the first bind), each recorded at its `VideoQuality.bitrateBps` as the encoder's target rate; JPEG
  * and PNG; every aspect ratio, 1:1 as the square file the 1:1 ViewPort crops from a 4:3 stream;
  * YUV_420 and RGBA_8888 analysis, the two formats ImageAnalysis outputs; a focus point and exposure
- * compensation for each camera [metering] describes as having them, which is each camera bound so far.
+ * compensation for each camera [metering] describes as having them, which is each camera bound so far;
+ * silent capture where [silentCapture] says the region allows it (CameraX plays no shutter sound).
  */
 internal fun androidCapabilities(
     lenses: List<LensInfo>,
     videoQualities: Set<VideoQuality> = emptySet(),
     metering: Map<String, MeteringFeatures> = emptyMap(),
+    silentCapture: Boolean = false,
 ): CameraCapabilities {
     val plain = capabilitiesOf(lenses)
     val compensated = metering.filterValues { it.exposureRange != null && it.exposureStep != null }
@@ -215,5 +230,6 @@ internal fun androidCapabilities(
         focusPointCameras = metering.filterValues { it.focusPoint }.keys,
         exposureCompensationRanges = compensated.mapValues { checkNotNull(it.value.exposureRange) },
         exposureCompensationSteps = compensated.mapValues { checkNotNull(it.value.exposureStep) },
+        supportsShutterSoundSuppression = silentCapture,
     )
 }

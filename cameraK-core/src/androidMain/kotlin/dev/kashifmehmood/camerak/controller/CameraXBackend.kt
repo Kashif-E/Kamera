@@ -168,6 +168,9 @@ internal interface CameraXBackend {
      * §4.1's playable probe over a finished recording's [file], with the size and bitrate it reads.
      * It reads and parses the file, so it runs off the main thread.
      */
+    /** Whether the region requires a shutter sound on capture (Japan, Korea); CameraX plays none itself. */
+    fun mustPlayShutterSound(): Boolean = androidx.camera.core.CameraInfo.mustPlayShutterSound()
+
     fun probeRecording(file: File): RecordingProbe = probeRecordedFile(file)
 
     /** Makes [analyzer] the consumer of [analysis]'s frames, run on [executor]. */

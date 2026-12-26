@@ -57,6 +57,9 @@ internal class EngineCapabilities(
     private var boundImageFormats: Set<ImageFormat> = setOf(ImageFormat.JPEG, ImageFormat.PNG)
     private var boundVideoQualities: Set<VideoQuality> = emptySet()
 
+    /** Whether the photo output could suppress the shutter sound with the camera bound last; false before. */
+    private var boundSilentCapture: Boolean = false
+
     suspend fun enumerate() {
         val (lenses, torchModes) = try {
             val lenses = enumerateLenses()
@@ -99,6 +102,7 @@ internal class EngineCapabilities(
                 boundImageFormats,
                 boundVideoQualities,
                 meteringById.toMap(),
+                boundSilentCapture,
             )
         }
         _capabilities.value = capabilities
@@ -116,6 +120,7 @@ internal class EngineCapabilities(
         imageFormats: Set<ImageFormat>,
         videoQualities: Set<VideoQuality>,
         metering: Map<String, Metering>,
+        silentCapture: Boolean,
     ) = CameraCapabilities(
         allLenses = lenses,
         flashModes = lenses.associate {
@@ -141,23 +146,27 @@ internal class EngineCapabilities(
         focusPointCameras = metering.filterValues { it.focusPoint }.keys,
         exposureCompensationRanges = metering.mapNotNull { (id, of) -> of.exposureRange?.let { id to it } }.toMap(),
         exposureCompensationSteps = metering.filterValues { it.exposureRange != null }.mapValues { EXPOSURE_STEP_EV },
+        // From iOS 18, where the bound camera's photo output allows it; not in regions that require the sound.
+        supportsShutterSoundSuppression = silentCapture,
     )
 
     /**
-     * Session queue, after [device] became the session's camera: its flash modes, image formats and
-     * recording qualities from the photo output and the device now behind it.
+     * Session queue, after [device] became the session's camera: its flash modes, image formats,
+     * recording qualities and shutter sound suppression from the photo output and the device now behind it.
      */
     fun bind(device: CaptureDeviceOps) {
         val flash = custom.captureFlashModes.map { it.toFlashMode() }.toSet() + FlashMode.OFF
         val formats =
             setOf(ImageFormat.JPEG, ImageFormat.PNG) + listOfNotNull(ImageFormat.HEIC.takeIf { custom.canCaptureHeic })
         val qualities = boundQualities()
+        val silent = custom.canSuppressShutterSound
         val metering = Metering.of(device)
         lock.locked {
             meteringById[device.uniqueId] = metering
             boundFlashModes[device.uniqueId] = flash
             boundImageFormats = formats
             boundVideoQualities = qualities
+            boundSilentCapture = silent
         }
         publish()
     }

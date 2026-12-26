@@ -63,6 +63,12 @@ public class LensInfo @CameraKEngineApi constructor(
  *   without compensation has no entry.
  * @param exposureCompensationSteps The exposure value, in EV, of one index step per [LensInfo.id]: an
  *   entry exactly for each camera in [exposureCompensationRanges].
+ * @param supportsShutterSoundSuppression Whether a capture can be taken without a shutter sound, as
+ *   `CameraConfiguration.suppressShutterSound` asks. iOS: the bound camera's photo output can suppress
+ *   the system's sound (iOS 18 and later, outside regions that require it); false before the first
+ *   bind. Android: CameraX plays no sound, so true unless the region requires one
+ *   (`CameraInfo.mustPlayShutterSound`), when playing it, for instance with `MediaActionSound`, is the
+ *   app's duty. Desktop: true, it plays none.
  * @throws IllegalArgumentException when [exposureCompensationRanges] and [exposureCompensationSteps]
  *   name different cameras.
  */
@@ -80,6 +86,7 @@ public class CameraCapabilities @CameraKEngineApi constructor(
     focusPointCameras: Set<String> = emptySet(),
     exposureCompensationRanges: Map<String, IntRange> = emptyMap(),
     exposureCompensationSteps: Map<String, Float> = emptyMap(),
+    public val supportsShutterSoundSuppression: Boolean = false,
 ) {
     public val allLenses: List<LensInfo> = allLenses.toList()
     private val flashModes: Map<String, Set<FlashMode>> = flashModes.mapValues { it.value.toSet() }
@@ -150,7 +157,8 @@ public class CameraCapabilities @CameraKEngineApi constructor(
         supportsSquareCapture == other.supportsSquareCapture &&
         focusPointCameras == other.focusPointCameras &&
         exposureCompensationRanges == other.exposureCompensationRanges &&
-        exposureCompensationSteps == other.exposureCompensationSteps
+        exposureCompensationSteps == other.exposureCompensationSteps &&
+        supportsShutterSoundSuppression == other.supportsShutterSoundSuppression
 
     override fun hashCode(): Int = listOf(
         allLenses,
@@ -166,6 +174,7 @@ public class CameraCapabilities @CameraKEngineApi constructor(
         focusPointCameras,
         exposureCompensationRanges,
         exposureCompensationSteps,
+        supportsShutterSoundSuppression,
     ).hashCode()
 
     override fun toString(): String = "CameraCapabilities(" +
@@ -181,7 +190,8 @@ public class CameraCapabilities @CameraKEngineApi constructor(
         "supportsSquareCapture=$supportsSquareCapture, " +
         "focusPointCameras=$focusPointCameras, " +
         "exposureCompensationRanges=$exposureCompensationRanges, " +
-        "exposureCompensationSteps=$exposureCompensationSteps)"
+        "exposureCompensationSteps=$exposureCompensationSteps, " +
+        "supportsShutterSoundSuppression=$supportsShutterSoundSuppression)"
 
     public companion object {
         public val EMPTY: CameraCapabilities = capabilitiesOf(emptyList())
@@ -191,8 +201,8 @@ public class CameraCapabilities @CameraKEngineApi constructor(
 /**
  * Capabilities that claim only what [allLenses] says: flash OFF, AUTO and ON and torch OFF and ON
  * for a lens with a flash unit, OFF only otherwise; no pause and resume, video qualities, video
- * bitrate, analysis formats or square capture; JPEG only; the 4:3, 16:9 and 9:16 aspect ratios. An
- * engine overrides what its platform offers beyond that.
+ * bitrate, analysis formats, square capture or silent capture; JPEG only; the 4:3, 16:9 and 9:16
+ * aspect ratios. An engine overrides what its platform offers beyond that.
  */
 @OptIn(CameraKEngineApi::class)
 @Suppress("DEPRECATION")

@@ -45,6 +45,12 @@ import dev.kashifmehmood.camerak.frames.FrameFormat
  *   Representation note: iOS and the Android byte-array path bake the flip into the pixels; the
  *   Android file path records it as an EXIF orientation tag, which EXIF-aware viewers honor but
  *   raw-pixel consumers may ignore.
+ * @property suppressShutterSound Asks for captures without the platform's shutter sound, for apps that
+ *   play their own or capture silently. Only iOS plays one: there it is suppressed from iOS 18 where
+ *   the photo output allows it, which it does not in regions whose law requires the sound; elsewhere
+ *   captures still play it. Android and desktop play none, so their captures are silent either way.
+ *   `CameraCapabilities.supportsShutterSoundSuppression` says whether a capture can be silent; a
+ *   platform that cannot honour this field does not fail the start.
  * @property frameAnalysis Bind the frame-analysis output at start. Set automatically when a plugin
  *   that needs frames is attached at creation; a later registration binds it once.
  * @property analysisResolution The size analysis frames are asked for. Null follows the preview's
@@ -72,6 +78,7 @@ public class CameraConfiguration private constructor(builder: Builder) {
     public val targetOrientation: DeviceOrientation? = builder.targetOrientation
     public val outputDirectory: String? = builder.outputDirectory
     public val mirrorFrontCamera: Boolean = builder.mirrorFrontCamera
+    public val suppressShutterSound: Boolean = builder.suppressShutterSound
     public val frameAnalysis: Boolean = builder.frameAnalysis
     public val analysisResolution: Resolution? = builder.analysisResolution
     public val analysisFormat: FrameFormat = builder.analysisFormat
@@ -94,6 +101,7 @@ public class CameraConfiguration private constructor(builder: Builder) {
         "targetOrientation" to targetOrientation,
         "outputDirectory" to outputDirectory,
         "mirrorFrontCamera" to mirrorFrontCamera,
+        "suppressShutterSound" to suppressShutterSound,
         "frameAnalysis" to frameAnalysis,
         "analysisResolution" to analysisResolution,
         "analysisFormat" to analysisFormat,
@@ -127,6 +135,8 @@ public class CameraConfiguration private constructor(builder: Builder) {
         public var outputDirectory: String? =
             if (from != null) from.outputDirectory else CameraDefaults.OUTPUT_DIRECTORY
         public var mirrorFrontCamera: Boolean = from?.mirrorFrontCamera ?: CameraDefaults.MIRROR_FRONT_CAMERA
+        public var suppressShutterSound: Boolean =
+            from?.suppressShutterSound ?: CameraDefaults.SUPPRESS_SHUTTER_SOUND
         public var frameAnalysis: Boolean = from?.frameAnalysis ?: CameraDefaults.FRAME_ANALYSIS
         public var analysisResolution: Resolution? =
             if (from != null) from.analysisResolution else CameraDefaults.ANALYSIS_RESOLUTION
@@ -213,6 +223,9 @@ internal object CameraDefaults {
     /** The location 1.x used for Directory.DOCUMENTS, the shipped default. */
     val OUTPUT_DIRECTORY: String? = null
     const val MIRROR_FRONT_CAMERA = false
+
+    /** Captures sound as the platform plays them. */
+    const val SUPPRESS_SHUTTER_SOUND = false
     const val FRAME_ANALYSIS = false
     val ANALYSIS_RESOLUTION: Resolution? = null
     val ANALYSIS_FORMAT = FrameFormat.YUV_420

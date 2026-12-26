@@ -61,6 +61,12 @@ internal interface PhotoCapturer {
     fun disableDeferredStart(output: AVCaptureOutput)
 
     /**
+     * Whether [output] can capture without the shutter sound with the camera now behind it. iOS 18 and
+     * later only: the selector does not exist before.
+     */
+    fun supportsShutterSoundSuppression(output: AVCapturePhotoOutput): Boolean
+
+    /**
      * Whether [output] has an active and enabled video connection: capturePhotoWithSettings without one
      * raises an exception Kotlin cannot catch.
      */
@@ -103,6 +109,9 @@ internal object AVPhotoCapturer : PhotoCapturer {
 
     override fun hasActiveVideoConnection(output: AVCapturePhotoOutput): Boolean =
         output.connectionWithMediaType(AVMediaTypeVideo)?.let { it.isActive() && it.isEnabled() } == true
+
+    override fun supportsShutterSoundSuppression(output: AVCapturePhotoOutput): Boolean =
+        output.shutterSoundSuppressionSupported
 
     override fun disableDeferredStart(output: AVCaptureOutput) {
         output.deferredStartEnabled = false

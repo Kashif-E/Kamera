@@ -63,6 +63,9 @@ private const val TAG = "CameraK"
 private const val MINIMUM_IOS = 16
 private const val DEFERRED_START_IOS = 26
 
+/** AVCapturePhotoOutput suppresses the shutter sound from iOS 18. */
+private const val SHUTTER_SOUND_SUPPRESSION_IOS = 18
+
 /**
  * The iOS engine: an AVCaptureSession behind the engine contract (design §2.4). A plain class; the
  * session, its serial queue and the camera inputs belong to [custom], which this engine owns. It
@@ -220,6 +223,8 @@ internal class AppleCameraEngine(
         custom.recordingInProgress = { recorder.isActive }
         custom.photoFormat = config.imageFormat
         custom.turnsDeferredStartOff = osVersion >= DEFERRED_START_IOS
+        custom.shutterSoundSuppressionAvailable = osVersion >= SHUTTER_SOUND_SUPPRESSION_IOS
+        custom.suppressShutterSound = config.suppressShutterSound
         recorder.onIdle = frameSource::reconcileOnQueue
         if (unsupported == null) {
             // With frameAnalysis the frame output joins the startup transaction (design §8).

@@ -55,6 +55,25 @@ internal class FakePhotoCapturer : PhotoCapturer {
 
     override fun hasActiveVideoConnection(output: AVCapturePhotoOutput): Boolean = videoConnectionActive
 
+    /** Whether the output can suppress the shutter sound; false, as outside iOS 18 or in a region that requires it. */
+    @Volatile
+    var shutterSoundSuppressible: Boolean = false
+
+    /** How many times the output was asked whether it can suppress the shutter sound. */
+    @Volatile
+    var shutterSoundSuppressionReads: Int = 0
+        private set
+
+    override fun supportsShutterSoundSuppression(output: AVCapturePhotoOutput): Boolean {
+        lock.lock()
+        try {
+            shutterSoundSuppressionReads++
+        } finally {
+            lock.unlock()
+        }
+        return shutterSoundSuppressible
+    }
+
     /** The codecs the output can encode a photo in; JPEG only unless a test adds HEVC. */
     @Volatile
     var codecTypes: List<String> = listOf(AVVideoCodecTypeJPEG!!)

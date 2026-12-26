@@ -196,6 +196,12 @@ internal class CustomCameraController private constructor(
     /** Whether outputs get their deferred start turned off (iOS 26 and later); the engine sets it. */
     internal var turnsDeferredStartOff: Boolean by stills::turnsDeferredStartOff
 
+    /** Whether the photo output may be asked about shutter sound suppression (iOS 18 and later). */
+    internal var shutterSoundSuppressionAvailable: Boolean by stills::shutterSoundSuppressionAvailable
+
+    /** Whether captures ask for no shutter sound where the photo output can suppress it. */
+    internal var suppressShutterSound: Boolean by stills::suppressShutterSound
+
     var onPhotoCapture: ((NSData?) -> Unit)? = null
     var onError: ((CameraException) -> Unit)? = null
     var onSessionReady: (() -> Unit)? = null
@@ -328,6 +334,9 @@ internal class CustomCameraController private constructor(
 
     /** Whether a HEIC capture can be taken: the photo output can encode HEVC with the camera now in use. */
     internal val canCaptureHeic: Boolean get() = stills.canCaptureHeic
+
+    /** Whether the photo output can capture without the shutter sound with the camera now in use. */
+    internal val canSuppressShutterSound: Boolean get() = stills.canSuppressShutterSound
 
     /** Every built-in lens (wide, telephoto, ultra-wide) on both positions. */
     fun getCameraCapabilities(): List<LensInfo> = inputs.lenses()
