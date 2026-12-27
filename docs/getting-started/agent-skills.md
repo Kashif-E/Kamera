@@ -24,7 +24,7 @@ templates and scripts, so an agent writes the 2.0 API instead of the 1.x API it 
 npx skills add Kashif-E/Kamera
 ```
 
-**By hand**: copy a folder from [`skills/`](https://github.com/Kashif-E/Kamera/tree/main/skills) into the
+**By hand**: copy a folder from `skills/` in [the repository](https://github.com/Kashif-E/Kamera) into the
 directory your agent reads, such as `.claude/skills/` or `.agents/skills/` in your project.
 
 ## Use
