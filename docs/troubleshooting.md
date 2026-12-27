@@ -12,10 +12,15 @@ CameraKLogger.enabled = true
 
 ### "Could not find dev.kashifmehmood:camerak"
 
-Check that `mavenCentral()` is in your repositories and that the version is `2.0`. CameraK 2.0 is
+Check that `mavenCentral()` is in your repositories and that the version is `2.0.0`. CameraK 2.0 is
 published under the group `dev.kashifmehmood`. The 1.x coordinates (`camerak` and the plugin ids such
 as `qr_scanner_plugin`, in the 1.x group) resolve only to 1.x and do not relocate; switch to the new
 group and ids (see the [migration guide](migration/2.0.md)).
+
+### "Incompatible ABI version" or "incompatible version of Kotlin"
+
+The project's Kotlin is too old to read CameraK: 2.4 or later is needed with an iOS target, 2.3 without
+one. See [Installation](getting-started/installation.md#prerequisites).
 
 ### Unresolved references after upgrading
 

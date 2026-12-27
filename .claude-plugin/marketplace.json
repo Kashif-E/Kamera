@@ -1,0 +1,14 @@
+{
+  "name": "kamera",
+  "owner": {
+    "name": "Kashif Mehmood"
+  },
+  "description": "Agent skills for the CameraK (Kamera) camera library.",
+  "plugins": [
+    {
+      "name": "camerak",
+      "source": "./",
+      "description": "Add CameraK 2.0 to a Compose Multiplatform project, or migrate from 1.x."
+    }
+  ]
+}

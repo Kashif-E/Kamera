@@ -2,9 +2,11 @@
 
 ## Prerequisites
 
-- Kotlin 2.x and Gradle 8 or later
+- Kotlin 2.4 or later with an iOS target: CameraK 2.0 is built with Kotlin 2.4.10, and an older compiler rejects its klibs ("incompatible ABI version"). An Android or desktop project without iOS can use 2.3
+- Compose Multiplatform 1.11 or later, the version `camerak` brings
+- Gradle 8 or later
 - Target platforms:
-    - **Android**: API 23+ (Android 6.0)
+    - **Android**: API 23+ (Android 6.0), with `compileSdk = 36` or later, which the AndroidX libraries under Compose Multiplatform 1.11 require
     - **iOS**: iOS 16.0+ on arm64 devices and Apple-silicon simulators (there are no Intel-simulator artifacts since 2.0)
     - **Xcode**: 26.3 or later to build the iOS app (CameraK's CI builds with 26.3 and 26.4.1). CameraK 2.0 is built with Kotlin 2.4.10, which is tested with Xcode 26.4, and the Compose Multiplatform 1.11 that `camerak` brings links iOS 26 SDK classes: Xcode 16 fails the app's link with `Undefined symbols: _OBJC_CLASS_$_UIViewLayoutRegion`
     - **Desktop**: JDK 17+
@@ -147,7 +149,7 @@ On macOS, also ship JNA, which CameraK declares compile-only:
 runtimeOnly("net.java.dev.jna:jna:5.14.0")   // desktopMain
 ```
 
-CameraK reads the camera's authorization and lists the cameras through it. Without JNA the app offers only the default camera, and `CameraKPermission.CAMERA` reads `NotDetermined` until the camera opens, which shows macOS's prompt.
+CameraK reads the camera's authorization and lists the cameras through it. Without JNA the app offers only the default camera, and `CameraKPermission.CAMERA` reads `NotDetermined` until the camera opens, which shows macOS's prompt. A screen that shows the camera only once `rememberCameraKPermissionState` reports `allGranted` therefore never opens it on macOS without JNA: `launchRequest()` has no way to ask.
 
 On macOS, a packaged app (DMG or PKG) that opens the camera without a camera usage description is
 denied or killed by the system's privacy controls (TCC), and so is one that records audio without a
@@ -267,6 +269,10 @@ fun CameraCheck() {
 ### Android: the build fails its manifest merge
 
 CameraK needs `minSdk = 23` or higher.
+
+### Android: `checkDebugAarMetadata` fails
+
+Set `compileSdk = 36` or later.
 
 ### iOS: the app is killed when the camera opens
 

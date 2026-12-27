@@ -15,7 +15,7 @@ val microphone = rememberCameraKPermissionState(CameraKPermission.MICROPHONE)
 ```
 
 Without it, `startRecording` with audio returns `Failure(CameraKError.Permission(MICROPHONE, status))`
-and nothing records. Desktop records no audio: a recording with `enableAudio = true` returns
+and nothing records. Desktop records the default microphone; a machine with none returns
 `Failure(CameraKError.Unsupported(CameraFeature.AUDIO))`.
 
 ## Start and stop

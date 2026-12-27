@@ -1674,6 +1674,26 @@ tasks.register("checkDeviceGateRules") {
     }
 }
 
+// The skills under skills/ are installed into other people's projects, without this repository's docs. Their
+// references are generated from docs/; this fails if one is stale, or a skill or its scripts are broken.
+tasks.register("checkAgentSkills") {
+    group = lintGroup
+    description = "Fails if an agent skill differs from the docs, names another version, or its scripts are broken"
+    val script = layout.projectDirectory.file("scripts/agent_skills.py").asFile
+    val root = layout.projectDirectory.asFile
+    doLast {
+        val process =
+            ProcessBuilder("python3", "-I", script.path, "check")
+                .directory(root)
+                .redirectErrorStream(true)
+                .start()
+        val output = process.inputStream.bufferedReader().readText()
+        val exit = process.waitFor()
+        if (exit != 0) throw GradleException("Agent skills check failed (exit $exit):\n$output")
+        logger.lifecycle(output.trimEnd())
+    }
+}
+
 // A Maven Central upload is irreversible. This fails unless the publish workflow runs only for a v*
 // tag matching VERSION_NAME, after the full harness, from the protected maven-central environment.
 tasks.register("checkReleaseWorkflow") {
@@ -2634,6 +2654,7 @@ val requiredLintChecks =
         ":cameraK:checkComposableStability",
         ":cameraK:checkKotlinAbi",
         ":checkAgentPermissions",
+        ":checkAgentSkills",
         ":checkAndroidSdkFloor",
         ":checkAndroidSdkFloorRules",
         ":checkBuildGateRules",

@@ -101,6 +101,19 @@ scripts/verify.sh --record-screenshots
 When a comparison fails, the actual render and a diff are written to
 `cameraK/build/reports/screenshots-desktop/` and `cameraKScreenshotTests/build/paparazzi/failures/`.
 
+**Agent skills.** `skills/` holds the skills that developers install into their own projects. An installed
+skill cannot read this repository, so it carries copies of the docs pages it needs. After you change a page
+under `docs/`, refresh the copies and commit them with it:
+
+```bash
+python3 -I scripts/agent_skills.py sync
+```
+
+`checkAgentSkills`, in the lint target, fails when a copy is stale, a link leaves its skill, or a skill names
+another CameraK version. At a release, set the version in each `SKILL.md`, in `migrate_1x.py`'s
+`TARGET_VERSION` and in `.claude-plugin/plugin.json`; the check names every place left. The Kotlin templates
+under `skills/camerak-integration/assets/kotlin` are compiled and tested as part of the Sample's `commonTest`.
+
 **Module build files.** The setup every published module shares lives once, in the convention
 plugins of the `build-logic/` included build: `camerak.kmp-library` (the four targets, Java 17,
 explicit API mode, ABI validation, `compileSdk`/`minSdk` from the catalog, Dokka),
@@ -156,7 +169,7 @@ that run's task set and commit it before tagging again.
 
 ## Releasing
 
-A release is a pushed tag named `v` plus the `VERSION_NAME` in `gradle.properties` (for 2.0, `v2.0`).
+A release is a pushed tag named `v` plus the `VERSION_NAME` in `gradle.properties` (for 2.0.0, `v2.0.0`).
 `.github/workflows/UploadLibToCentral.yml` runs only for such tags: it first runs the whole of
 `build.yml` (`scripts/verify.sh --full`) on the tagged commit, then `scripts/check_release_tag.sh`
 refuses a tag that does not match `VERSION_NAME`, and the upload job waits in the `maven-central`

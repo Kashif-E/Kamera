@@ -7,10 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Agent skills**: `camerak-integration` adds CameraK 2.0 to a project end to end, and `camerak-migration` moves a 1.x project to 2.0. Install them with `/plugin marketplace add Kashif-E/Kamera` in Claude Code or `npx skills add Kashif-E/Kamera` elsewhere; see the Agent Skills page of the docs. Their references are generated from the docs, and CI compiles and runs their templates.
+
+### Fixed
+- **Docs**: the video guide, the migration guide and `VideoConfiguration.enableAudio`'s KDoc said that desktop records no audio; it records the default microphone. The migration guide says that 1.x put videos in the gallery by default too, that the saver never prompts, and how to read `isRecording` in 2.0. The installation guide gives the Kotlin version CameraK needs, 2.4 with an iOS target and 2.3 without one, where it said 2.x, and says that a screen gated on the camera permission needs JNA on macOS.
+
 ## [2.0.0] - 2026-12-26
 
-The first stable 2.0: the release candidates rc01 to rc03 below, and what follows. 2.0.0-rc04 was
-built but never published; its change is part of this release.
+The first stable 2.0: the release candidates rc01 to rc03 below, and what follows.
 
 ### Added
 - **Captures without the shutter sound, where the platform allows it** (#212): `CameraConfiguration.suppressShutterSound` asks for silent captures, and `CameraCapabilities.supportsShutterSoundSuppression` says whether a capture can be silent. Only iOS plays a sound of its own: from iOS 18 each capture sets `AVCapturePhotoSettings.shutterSoundSuppressionEnabled` where the bound camera's photo output allows it, which it does not in regions whose law requires the sound. On iOS 16 and 17, and in those regions, captures still play it and the start does not fail; the output is never asked before iOS 18, where the selector does not exist. Android (CameraX) and desktop play no sound, so their captures are silent either way; on Android the capability is false in a region that requires a sound (`CameraInfo.mustPlayShutterSound`), where playing one is the app's job.

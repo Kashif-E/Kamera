@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- `minSdk = 23` or higher
+- `minSdk = 23` or higher, and `compileSdk = 36` or higher
 - CameraX comes with CameraK; you add no CameraX dependency
 - A physical device for flash, torch, lens switching and performance; the emulator's cameras cover
   the basics

@@ -38,6 +38,7 @@ Tests live in each module's `commonTest` (e.g. `cameraK-core/src/commonTest`). T
 - **cameraKScreenshotTests/** - Paparazzi screenshot tests of the Compose UI on Android; not published
 - **benchmark/** - The release gate's Macrobenchmark (`com.android.test`) against the Sample's `benchmark` build; built by verify.sh, run by the maintainer on a device; not published
 - **iosApp/** - iOS Xcode project for Swift integration
+- **skills/** - Agent skills that developers install into their own projects (`camerak-integration`, `camerak-migration`), with their plugin manifests in `.claude-plugin/`. Not skills for working on this repository
 
 All published library modules target: `androidTarget`, `jvm("desktop")`, `iosArm64()`, `iosSimulatorArm64()`. There is no Intel-simulator target since 2.0.
 
@@ -67,6 +68,7 @@ All published library modules target: `androidTarget`, `jvm("desktop")`, `iosArm
 - Concurrency: AtomicFU for lock-free operations, coroutines + StateFlow throughout
 - Capture with `holder.capture()`, which writes an app-owned file and returns `CameraKResult<CapturedImage>`; only `MediaSaverPlugin` writes the gallery
 - KDoc samples are compiled `@sample` functions in each module's test sources, never fenced blocks (`DocsApiTest.kdocSamplesCompile`); the docs teach no removed 1.x symbol (`DocsApiTest.docsReferenceNoRemovedSymbol`)
+- Agent skills: the files under `skills/*/references/` that open with "Generated from" are copies of docs pages. Edit the page, then run `python3 -I scripts/agent_skills.py sync`; `checkAgentSkills` (lint target) fails on a stale copy. The Sample's `commonTest` compiles and runs the Kotlin templates in `skills/camerak-integration/assets/kotlin`
 
 ## Publishing
 

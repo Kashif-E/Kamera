@@ -61,9 +61,9 @@ val holder = rememberCameraKStateHolder(plugins = listOf(scanner))
 
 ## Guides
 
-**Getting Started**: [Installation](getting-started/installation.md), [Quick Start](getting-started/quick-start.md), [Configuration](getting-started/configuration.md)
+**Getting Started**: [Installation](getting-started/installation.md), [Quick Start](getting-started/quick-start.md), [Configuration](getting-started/configuration.md), [Agent Skills](getting-started/agent-skills.md)
 
-**Guides**: [Camera Capture](guides/camera-capture.md), [Flash and Torch](guides/flash-and-torch.md), [Zoom Control](guides/zoom-control.md), [Camera Switching](guides/camera-switching.md), [Video Recording](guides/video-recording.md), [Plugins](guides/plugins.md), [Testing](guides/testing.md)
+**Guides**: [Camera Capture](guides/camera-capture.md), [Flash and Torch](guides/flash-and-torch.md), [Zoom Control](guides/zoom-control.md), [Focus and Exposure](guides/focus-and-exposure.md), [Camera Switching](guides/camera-switching.md), [Video Recording](guides/video-recording.md), [Plugins](guides/plugins.md), [Testing](guides/testing.md)
 
 **API Reference**: [CameraKStateHolder](api/state-holder.md), [CameraKScreen and CameraPreview](api/camera-k-screen.md)
 
