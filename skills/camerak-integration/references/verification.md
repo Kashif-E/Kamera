@@ -64,7 +64,10 @@ preview, which must show the paused state and recover.
 ./gradlew :composeApp:run
 ```
 
-`NativeLibraryMissing` means the natives for this machine are missing. For macOS, test the packaged app
+Open the camera screen: a passing build and passing tests do not show a missing desktop library. "Module with the
+Main dispatcher is missing" means `kotlinx-coroutines-swing` is not on the classpath, and `NativeLibraryMissing` that
+the natives for this machine are not. On Linux without a display, `xvfb-run ./gradlew :composeApp:run` works; with no
+webcam the screen shows `NoCamera`. For macOS, test the packaged app
 as well: the terminal already holds the permissions that a packaged app must ask for.
 
 ## 5. Features

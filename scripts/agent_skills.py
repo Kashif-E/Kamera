@@ -312,7 +312,7 @@ def inspection_script_problems() -> List[str]:
         'kmp = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }\n'
         'compose = { id = "org.jetbrains.compose", version = "1.11.1" }\n',
         "app/build.gradle.kts": 'androidTarget()\njvm("desktop")\niosArm64()\nminSdk = 24\ncompileSdk = 36\n'
-        '"org.bytedeco:ffmpeg:1"\n"net.java.dev.jna:jna:5"\n',
+        '"org.bytedeco:ffmpeg:1"\n"net.java.dev.jna:jna:5"\n"org.jetbrains.kotlinx:kotlinx-coroutines-swing:1"\n',
         "iosApp/Info.plist": "<key>NSCameraUsageDescription</key>",
         "iosApp/project.pbxproj": "IPHONEOS_DEPLOYMENT_TARGET = 16.0;",
     }

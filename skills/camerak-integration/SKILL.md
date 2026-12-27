@@ -99,7 +99,11 @@ each platform it ships (`macosx-arm64`, `macosx-x86_64`, `linux-x86_64`, `linux-
 runtimeOnly("org.bytedeco:javacpp:1.5.12:macosx-arm64")
 runtimeOnly("org.bytedeco:ffmpeg:7.1.1-1.5.12:macosx-arm64")
 runtimeOnly("net.java.dev.jna:jna:5.14.0")
+runtimeOnly("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.11.0")
 ```
+
+`kotlinx-coroutines-swing` provides `Dispatchers.Main`. Without it the app compiles and its tests pass, then it
+crashes when the camera screen opens. Match the version of the project's other coroutines artifacts.
 
 JNA matters on macOS: without it the permission can be neither read nor asked for, so a screen behind
 `allGranted` never opens the camera. OCR needs two more natives. A packaged macOS app also needs usage

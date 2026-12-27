@@ -24,6 +24,10 @@ group and ids (see the [migration guide](https://github.com/Kashif-E/Kamera/blob
 The project's Kotlin is too old to read CameraK: 2.4 or later is needed with an iOS target, 2.3 without
 one. See [Installation](installation.md#prerequisites).
 
+### Desktop: "Module with the Main dispatcher is missing"
+
+Add `kotlinx-coroutines-swing` to `desktopMain`, as [Installation](installation.md#desktop-jvm) shows.
+
 ### Unresolved references after upgrading
 
 2.0 replaced the 1.x API. The IDE offers a quick fix for most 1.x calls; the

@@ -146,6 +146,17 @@ runtimeOnly("org.bytedeco:leptonica:1.85.0-1.5.12:macosx-arm64")    // camerak-o
 
 or depend on the `-platform` artifacts (`ffmpeg-platform`, `javacpp-platform`, ...) and narrow them with the [`org.bytedeco.gradle-javacpp-platform`](https://github.com/bytedeco/gradle-javacpp) plugin, setting `javacppPlatform` (or `-Djavacpp.platform=macosx-arm64` on the Gradle command line) to the platforms you ship. Without natives the camera does not open: the holder's state becomes `CameraKState.Error` with `CameraKError.NativeLibraryMissing`, which names the bytedeco platform and keeps JavaCV's `NoClassDefFoundError` ("Could not initialize class org.bytedeco.ffmpeg.global.avutil") as its cause. The OCR plugin's recognitions fail the same way without the Tesseract natives. The Sample's `build.gradle.kts` adds the natives for the machine that builds it.
 
+Also add a main dispatcher, which coroutines do not have on the JVM by themselves:
+
+```kotlin
+runtimeOnly("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.11.0")   // desktopMain
+```
+
+Without it the app compiles, then crashes when the camera screen opens with "Module with the Main dispatcher is
+missing": `collectAsStateWithLifecycle`, which these docs use to read the holder's state, runs on `Dispatchers.Main`.
+Projects from the Kotlin Multiplatform wizard already have it. Its version must match the project's
+`kotlinx-coroutines-core`.
+
 On macOS, also ship JNA, which CameraK declares compile-only:
 
 ```kotlin

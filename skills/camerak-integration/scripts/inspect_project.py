@@ -179,6 +179,8 @@ def inspect(texts: Dict[str, str]) -> List[Finding]:
     if desktop:
         if "org.bytedeco" not in build and "javacppPlatform" not in build:
             add("TODO", "no bytedeco natives: the desktop camera fails with NativeLibraryMissing")
+        if not re.search(r"coroutines[-.]swing", build):
+            add("TODO", "no kotlinx-coroutines-swing: the desktop app crashes when it reads the camera's state")
         if "net.java.dev.jna" not in build:
             add("TODO", "no JNA: on macOS the camera permission can be neither read nor asked for")
     return findings

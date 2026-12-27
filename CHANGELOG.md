@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Agent skills**: `camerak-integration` adds CameraK 2.0 to a project end to end, and `camerak-migration` moves a 1.x project to 2.0. Install them with `/plugin marketplace add Kashif-E/Kamera` in Claude Code or `npx skills add Kashif-E/Kamera` elsewhere; see the Agent Skills page of the docs. Their references are generated from the docs, and CI compiles and runs their templates.
 
 ### Fixed
-- **Docs**: the video guide, the migration guide and `VideoConfiguration.enableAudio`'s KDoc said that desktop records no audio; it records the default microphone. The migration guide says that 1.x put videos in the gallery by default too, that the saver never prompts, and how to read `isRecording` in 2.0. The installation guide gives the Kotlin version CameraK needs, 2.4 with an iOS target and 2.3 without one, where it said 2.x, and says that a screen gated on the camera permission needs JNA on macOS.
+- **Docs**: the video guide, the migration guide and `VideoConfiguration.enableAudio`'s KDoc said that desktop records no audio; it records the default microphone. The migration guide says that 1.x put videos in the gallery by default too, that the saver never prompts, and how to read `isRecording` in 2.0. The installation guide lists `kotlinx-coroutines-swing`, without which a desktop app crashes when it reads the holder's state with `collectAsStateWithLifecycle`, gives the Kotlin version CameraK needs, 2.4 with an iOS target and 2.3 without one, where it said 2.x, and says that a screen gated on the camera permission needs JNA on macOS.
 
 ## [2.0.0] - 2026-12-26
 

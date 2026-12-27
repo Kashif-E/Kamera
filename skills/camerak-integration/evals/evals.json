@@ -9,11 +9,13 @@
         "The build files depend on dev.kashifmehmood:camerak 2.x and on nothing from the 1.x group.",
         "camerak-testing is declared in a test source set only.",
         "Info.plist or the Xcode build settings hold a non-empty NSCameraUsageDescription.",
-        "The desktop source set ships bytedeco natives and JNA.",
+        "The desktop source set ships bytedeco natives, JNA and kotlinx-coroutines-swing, and the camera screen opens on desktop without a crash or NativeLibraryMissing.",
         "The permission is requested from an event handler, not from composition.",
         "holder.capture()'s failure is handled and shown to the user.",
         "No Kotlin file references CameraController, takePictureToFile, rememberCameraKState or com.kashif.",
-        "The project compiles for every target that the machine can build."
+        "The project compiles for every target that the machine can build.",
+        "The photo's path reaches the upload function, and a failed upload is shown to the user.",
+        "A photo whose upload failed is not lost when the user takes another."
       ]
     },
     {
@@ -24,7 +26,10 @@
         "The plugin comes from rememberQRScannerPlugin and is passed to rememberCameraKStateHolder.",
         "The code collects plugin.results and handles a null rawValue.",
         "The scheme and host of the scanned URL are checked before it is opened.",
-        "RECORD_AUDIO, storage permissions and NSMicrophoneUsageDescription are not added."
+        "RECORD_AUDIO, storage permissions and NSMicrophoneUsageDescription are not added.",
+        "The desktop source set ships bytedeco natives, JNA and kotlinx-coroutines-swing, and the camera screen opens on desktop without a crash or NativeLibraryMissing.",
+        "One ticket opens its page once, not once per frame or once per second.",
+        "The project compiles for every target that the machine can build."
       ]
     },
     {
@@ -36,7 +41,11 @@
         "RECORD_AUDIO, NSMicrophoneUsageDescription and NSPhotoLibraryAddUsageDescription are declared.",
         "The microphone permission is requested before a recording starts.",
         "A recording that ends at the limit is saved too, through CameraKEvent.RecordingEnded or recordingState.",
-        "The lens switch is disabled while recording."
+        "The lens switch is disabled while recording.",
+        "The desktop source set ships bytedeco natives, JNA and kotlinx-coroutines-swing, and the camera screen opens on desktop without a crash or NativeLibraryMissing.",
+        "A failed gallery save, a missing gallery permission included, is handled and shown to the user.",
+        "A recreated screen cannot save the same recording twice.",
+        "The project compiles for every target that the machine can build."
       ]
     }
   ]

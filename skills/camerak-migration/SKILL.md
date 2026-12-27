@@ -57,7 +57,9 @@ This moves coordinates, versions, packages and the image saver's names. Then, by
 - Delete `video_recorder_plugin` and its imports. Recording is in the core.
 - Add `camerak-media-saver` if the app used `Directory.PICTURES` or `Directory.DCIM`, or never set a
   `directory`: 1.x wrote those photos and videos to the gallery by itself.
-- Desktop: add the bytedeco natives and JNA, from [references/installation.md](references/installation.md#desktop-jvm).
+- Desktop: add the bytedeco natives, JNA and `kotlinx-coroutines-swing`, from
+  [references/installation.md](references/installation.md#desktop-jvm). 1.x brought the natives; 2.0 does not, and
+  the build does not tell you: the camera fails, or the app crashes, when the screen opens.
 - iOS: add the `Info.plist` keys for the features in use (section 11). Without one, iOS kills the app.
 - Declare CameraX or Kermit if the app uses them directly. 1.x leaked them; 2.0 does not.
 
