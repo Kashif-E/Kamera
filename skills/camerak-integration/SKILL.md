@@ -138,11 +138,15 @@ Read the reference before you write the code.
 | Tap to focus, exposure | [focus-and-exposure.md](references/focus-and-exposure.md) |
 | Front, back and other lenses | [camera-switching.md](references/camera-switching.md) |
 | QR, OCR, analysis, gallery, your own plugin | [plugins.md](references/plugins.md) |
-| Every holder member and error type | [state-holder.md](references/state-holder.md) |
+| Every holder member, error type and **package to import from** | [state-holder.md](references/state-holder.md) |
 | `CameraKScreen`, `CameraPreview`, permission state | [camera-k-screen.md](references/camera-k-screen.md) |
 | No Compose, or a holder in your own ViewModel | [android.md](references/android.md) |
 
 Create plugins with their `remember…` functions and pass them to `rememberCameraKStateHolder(plugins = ...)`.
+`rememberMediaSaverPlugin` requires a `MediaSaverConfig`; the others have a default.
+
+`camerak` puts Compose, coroutines and `collectAsStateWithLifecycle` on the compile classpath. For a ViewModel of
+your own, add `org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose`.
 
 ## 6. Test and verify
 

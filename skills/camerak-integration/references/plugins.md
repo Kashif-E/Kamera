@@ -15,7 +15,8 @@ captures, but no commands), so a plugin cannot shut the camera down or change it
 
 ## Using plugins
 
-Create plugins with their `remember…` functions and pass them when the holder is created:
+Create plugins with their `remember…` functions and pass them when the holder is created. Every one has a
+default configuration except `rememberMediaSaverPlugin`, which needs a `MediaSaverConfig`:
 
 ```kotlin
 val scanner = rememberQRScannerPlugin()
@@ -31,7 +32,7 @@ or call `holder.attachPlugin(plugin)` and `detachPlugin(plugin)`.
 Every built-in plugin has:
 
 - `results`: a `Flow` of what it found; not replayed, so collect it while the plugin runs.
-- `status`: `StateFlow<PluginStatus>`, which is `Idle`, `Running`, `Paused` or `Failed(error)`.
+- `status`: `StateFlow<PluginStatus>` (`dev.kashifmehmood.camerak.plugin`), which is `Idle`, `Running`, `Paused` or `Failed(error)`.
 - `pause()` and `resume()` on the three frame readers, which stop and restart reading frames without
   touching the camera.
 
@@ -61,7 +62,8 @@ LaunchedEffect(scanner) {
 A `Barcode` has `rawValue`, `rawBytes`, `format` and `boundingBox` (in frame pixels). A code is
 reported once it has been read in `confirmations` frames (two by default), so a pattern that only looks
 like a code, such as a ventilation grille, is not reported from a single misread; `confirmations = 1`
-reports a code from its first read. The same code is then reported once per `dedupeWindow` (one second
+reports a code from its first read. The reads must fall within one second, or within `confirmations`
+frame intervals at `maxFps` when that is longer. The same code is then reported once per `dedupeWindow` (one second
 by default). `region` limits decoding to a part of
 the frame. ZXing decodes on Android and desktop, Vision on iOS; a format the platform cannot read is
 logged once and ignored.
@@ -193,7 +195,8 @@ scope.launch {
   Android, the Photos local identifier on iOS, the file path on desktop.
 - `readBytes(saved)` reads a saved image back, off the calling thread. On iOS this needs
   read-write Photos access, which the app requests itself (`NSPhotoLibraryUsageDescription`).
-- With `autoSave = true` every successful `capture()` is saved, and each outcome arrives on
+- With `autoSave = true` every successful `capture()` is saved, but no recording: pass each to `save(video)`
+  (see [Saving every recording](video-recording.md#saving-every-recording)). The outcome of each auto-save arrives on
   `results`.
 - `destination` is `PICTURES` (default), `DCIM` or `DOCUMENTS`; `folderName` defaults to
   `CameraK`, and iOS has no folders.

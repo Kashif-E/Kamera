@@ -44,7 +44,7 @@ class CameraFeatureTest {
 
         val failure = assertIs<CameraKResult.Failure>(holder.capture())
 
-        assertEquals("The photo could not be saved. Check the free space.", cameraErrorMessage(failure.error))
+        assertEquals("The file could not be saved. Check the free space.", cameraErrorMessage(failure.error))
     }
 
     @Test

@@ -90,13 +90,14 @@ CameraK's own manifest merges `CAMERA` and the camera `uses-feature` entries (al
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Recording with audio only -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- MediaSaverPlugin below API 29 only -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
 </manifest>
 ```
 
-`RECORD_AUDIO` is needed only for a recording with `enableAudio = true` in its `VideoConfiguration`; without it such a recording fails with `CameraKError.Permission` and nothing records. `WRITE_EXTERNAL_STORAGE` grants nothing from API 29, where MediaStore needs no permission for the app's own media, so keep it capped at 28. An app that needs a camera to install declares `android.hardware.camera` with `required="true"` itself.
+`RECORD_AUDIO` is needed only for a recording with `enableAudio = true` in its `VideoConfiguration`; without it such a recording fails with `CameraKError.Permission` and nothing records. The permission makes Google Play hide the app from devices without a microphone unless the `uses-feature` line says that it is not required. `WRITE_EXTERNAL_STORAGE` grants nothing from API 29, where MediaStore needs no permission for the app's own media, so keep it capped at 28. An app that needs a camera to install declares `android.hardware.camera` with `required="true"` itself.
 
 ### iOS
 

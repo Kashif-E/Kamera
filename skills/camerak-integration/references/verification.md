@@ -21,6 +21,7 @@ Compiling for iOS is not enough: a missing SDK class appears only when the frame
 | The manifest merge fails | `minSdk` is below 23 |
 | `_OBJC_CLASS_$_UIViewLayoutRegion` undefined | Xcode is older than 26.3 |
 | `onSuccess` or `toggleLens` unresolved | The extension's import is missing |
+| D8 warns that it cannot parse Kotlin metadata | The Android Gradle Plugin is older than the Kotlin version. The debug build still works; test the minified release build |
 
 ## 2. Android, on a device or emulator
 

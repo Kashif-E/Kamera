@@ -89,6 +89,11 @@ def plugin_version(
     return None
 
 
+def property_version(properties: str, tool: str) -> Optional[str]:
+    found = re.search(rf"(?mi)^{tool}[._-]?version\s*=\s*(\d\S*)", properties)
+    return found.group(1) if found else None
+
+
 def inspect(texts: Dict[str, str]) -> List[Finding]:
     findings: List[Finding] = []
 
@@ -96,6 +101,7 @@ def inspect(texts: Dict[str, str]) -> List[Finding]:
         findings.append((kind, text))
 
     gradle = {name: text for name, text in texts.items() if name.endswith((".gradle", ".gradle.kts", ".toml"))}
+    properties = "\n".join(text for name, text in texts.items() if name.endswith("gradle.properties"))
     build = "\n".join(gradle.values())
     versions = catalog_versions(gradle)
 
@@ -108,6 +114,9 @@ def inspect(texts: Dict[str, str]) -> List[Finding]:
     kotlin_plugins = ["org.jetbrains.kotlin.multiplatform", "org.jetbrains.kotlin.android"]
     kotlin = plugin_version(gradle, versions, kotlin_plugins, "org.jetbrains.kotlin:kotlin-gradle-plugin")
     compose = plugin_version(gradle, versions, ["org.jetbrains.compose"], "org.jetbrains.compose:compose-gradle-plugin")
+    # A version kept in gradle.properties and read with `by settings` or providers.gradleProperty.
+    kotlin = kotlin or property_version(properties, "kotlin")
+    compose = compose or property_version(properties, "compose")
     multiplatform = "org.jetbrains.kotlin.multiplatform" in build or 'kotlin("multiplatform")' in build
     ios = re.findall(r"\bios(?:Arm64|SimulatorArm64|X64)\b", build)
     desktop = re.findall(r"\bjvm\s*\(\s*(?:\"([^\"]+)\")?\s*\)", build)
@@ -183,7 +192,7 @@ def main(argv: List[str]) -> int:
     if not any((root / name).is_file() for name in ("settings.gradle.kts", "settings.gradle")):
         print(f"{root} has no settings.gradle(.kts); pass the project's root", file=sys.stderr)
         return 2
-    wanted = (".gradle", ".kts", ".toml", ".kt", ".plist", ".pbxproj", ".xcconfig", "project.yml")
+    wanted = (".gradle", ".kts", "gradle.properties", ".toml", ".kt", ".plist", ".pbxproj", ".xcconfig", "project.yml")
     texts = {
         path.relative_to(root).as_posix(): path.read_text(encoding="utf-8", errors="replace")
         for path in project_files(root)

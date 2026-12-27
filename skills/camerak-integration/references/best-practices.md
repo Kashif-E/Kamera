@@ -23,8 +23,9 @@ What to check when you write or review CameraK 2.x code.
 
 - Draw controls from `uiState`, `zoom`, `capabilities` and `recordingState`. They report what the
   hardware did. Keep no copy of "flash is on" in the UI.
-- `CameraKState`, `RecordingState`, `CameraKError` and `CameraKResult` are closed: write the `when`
-  without `else`, so a new case is a compile error. `CameraKEvent` is open and needs an `else`.
+- `CameraKState`, `RecordingState` and `CameraKResult` are closed: write the `when` without `else`, so a new
+  case is a compile error. `CameraKError` is closed too, but an `else` that reads `isRetryable` is fine for
+  the errors that get no message of their own. `CameraKEvent` is open and needs an `else`.
 - Collect with `collectAsStateWithLifecycle()`.
 - `captures`, `events` and plugin `results` do not replay. Start collecting before the first event.
 
@@ -47,7 +48,8 @@ What to check when you write or review CameraK 2.x code.
 
 - Captures and recordings are app-private files that device backups include. Exclude the folder when the
   content is sensitive: [configuration.md](configuration.md#backups).
-- Delete files the app no longer needs. CameraK never deletes a finished capture.
+- Delete files the app no longer needs, for instance after an upload or a gallery save. CameraK never
+  deletes a finished capture; its `path` works with kotlinx-io's `SystemFileSystem.delete(Path(path))`.
 - A QR code can hold any text. Check the scheme and host before you open a URL.
 - `CameraKLogger` is off by default and logs no path or recognized value. Its `throwable` can: scrub it
   before you send it to a crash reporter.

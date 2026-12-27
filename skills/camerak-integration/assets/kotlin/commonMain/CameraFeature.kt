@@ -174,10 +174,14 @@ private fun CameraPreviewScope.CameraControls(holder: CameraKStateHolder, onPhot
 
 /** What to tell the user. Never show or log `error.cause`: its message can hold a file path. */
 internal fun cameraErrorMessage(error: CameraKError): String = when (error) {
-    is CameraKError.Permission -> "Camera permission is needed."
+    is CameraKError.Permission -> when (error.permission) {
+        CameraKPermission.CAMERA -> "Camera permission is needed."
+        CameraKPermission.MICROPHONE -> "Microphone permission is needed to record sound."
+        CameraKPermission.GALLERY_ADD -> "Permission to save to the gallery is needed."
+    }
     is CameraKError.CameraInUse -> "Another app is using the camera."
     is CameraKError.NoCamera -> "This device has no matching camera."
     is CameraKError.CameraDisabled -> "The camera is turned off on this device."
-    is CameraKError.Storage -> "The photo could not be saved. Check the free space."
+    is CameraKError.Storage -> "The file could not be saved. Check the free space."
     else -> if (error.isRetryable) "The camera failed. Try again." else "The camera is not available."
 }
