@@ -1823,8 +1823,18 @@ fun trackedTextFiles(root: File): List<File> {
 }
 
 // 2.0 publishes no Intel-simulator klibs: no module or Sample declares that target, and nothing in
-// the harness, CI, publishing or docs builds or advertises it. CHANGELOG.md records the removal.
+// the harness, CI, publishing or docs builds or advertises it. CHANGELOG.md records the removal, and
+// the agent skills find the target in an app and say to remove it.
 val intelSimulatorReference = Regex("ios_?x64", RegexOption.IGNORE_CASE)
+val intelSimulatorRemovalNotes =
+    setOf(
+        "CHANGELOG.md",
+        "scripts/agent_skills.py",
+        "skills/camerak-integration/SKILL.md",
+        "skills/camerak-integration/scripts/inspect_project.py",
+        "skills/camerak-migration/SKILL.md",
+        "skills/camerak-migration/scripts/migrate_1x.py",
+    )
 tasks.register("checkNoIntelSimulatorTarget") {
     group = lintGroup
     description = "Fails if a module declares the Intel iOS simulator target or a tracked file still refers to it"
@@ -1852,7 +1862,7 @@ tasks.register("checkNoIntelSimulatorTarget") {
                 .map { (module, targets) -> "$module declares $targets" }
         val references =
             trackedTextFiles(root)
-                .filter { it.name != "CHANGELOG.md" }
+                .filterNot { it.relativeTo(root).invariantSeparatorsPath in intelSimulatorRemovalNotes }
                 .flatMap { file ->
                     file.readLines().mapIndexedNotNull { index, line ->
                         if (intelSimulatorReference.containsMatchIn(line)) {
