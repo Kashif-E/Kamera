@@ -2,9 +2,11 @@
 
 ## Prerequisites
 
-- Kotlin 2.x and Gradle 8 or later
+- Kotlin 2.4 or later with an iOS target: CameraK 2.0 is built with Kotlin 2.4.10, and an older compiler rejects its klibs ("incompatible ABI version"). An Android or desktop project without iOS can use 2.3
+- Compose Multiplatform 1.11 or later, the version `camerak` brings
+- Gradle 8 or later
 - Target platforms:
-    - **Android**: API 23+ (Android 6.0)
+    - **Android**: API 23+ (Android 6.0), with `compileSdk = 36` or later, which the AndroidX libraries under Compose Multiplatform 1.11 require
     - **iOS**: iOS 16.0+ on arm64 devices and Apple-silicon simulators (there are no Intel-simulator artifacts since 2.0)
     - **Xcode**: 26.3 or later to build the iOS app (CameraK's CI builds with 26.3 and 26.4.1). CameraK 2.0 is built with Kotlin 2.4.10, which is tested with Xcode 26.4, and the Compose Multiplatform 1.11 that `camerak` brings links iOS 26 SDK classes: Xcode 16 fails the app's link with `Undefined symbols: _OBJC_CLASS_$_UIViewLayoutRegion`
     - **Desktop**: JDK 17+
@@ -88,13 +90,14 @@ CameraK's own manifest merges `CAMERA` and the camera `uses-feature` entries (al
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Recording with audio only -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- MediaSaverPlugin below API 29 only -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
 </manifest>
 ```
 
-`RECORD_AUDIO` is needed only for a recording with `enableAudio = true` in its `VideoConfiguration`; without it such a recording fails with `CameraKError.Permission` and nothing records. `WRITE_EXTERNAL_STORAGE` grants nothing from API 29, where MediaStore needs no permission for the app's own media, so keep it capped at 28. An app that needs a camera to install declares `android.hardware.camera` with `required="true"` itself.
+`RECORD_AUDIO` is needed only for a recording with `enableAudio = true` in its `VideoConfiguration`; without it such a recording fails with `CameraKError.Permission` and nothing records. The permission makes Google Play hide the app from devices without a microphone unless the `uses-feature` line says that it is not required. `WRITE_EXTERNAL_STORAGE` grants nothing from API 29, where MediaStore needs no permission for the app's own media, so keep it capped at 28. An app that needs a camera to install declares `android.hardware.camera` with `required="true"` itself.
 
 ### iOS
 
@@ -141,13 +144,24 @@ runtimeOnly("org.bytedeco:leptonica:1.85.0-1.5.12:macosx-arm64")    // camerak-o
 
 or depend on the `-platform` artifacts (`ffmpeg-platform`, `javacpp-platform`, ...) and narrow them with the [`org.bytedeco.gradle-javacpp-platform`](https://github.com/bytedeco/gradle-javacpp) plugin, setting `javacppPlatform` (or `-Djavacpp.platform=macosx-arm64` on the Gradle command line) to the platforms you ship. Without natives the camera does not open: the holder's state becomes `CameraKState.Error` with `CameraKError.NativeLibraryMissing`, which names the bytedeco platform and keeps JavaCV's `NoClassDefFoundError` ("Could not initialize class org.bytedeco.ffmpeg.global.avutil") as its cause. The OCR plugin's recognitions fail the same way without the Tesseract natives. The Sample's `build.gradle.kts` adds the natives for the machine that builds it.
 
+Also add a main dispatcher, which coroutines do not have on the JVM by themselves:
+
+```kotlin
+runtimeOnly("org.jetbrains.kotlinx:kotlinx-coroutines-swing:1.11.0")   // desktopMain
+```
+
+Without it the app compiles, then crashes when the camera screen opens with "Module with the Main dispatcher is
+missing": `collectAsStateWithLifecycle`, which these docs use to read the holder's state, runs on `Dispatchers.Main`.
+Projects from the Kotlin Multiplatform wizard already have it. Its version must match the project's
+`kotlinx-coroutines-core`.
+
 On macOS, also ship JNA, which CameraK declares compile-only:
 
 ```kotlin
 runtimeOnly("net.java.dev.jna:jna:5.14.0")   // desktopMain
 ```
 
-CameraK reads the camera's authorization and lists the cameras through it. Without JNA the app offers only the default camera, and `CameraKPermission.CAMERA` reads `NotDetermined` until the camera opens, which shows macOS's prompt.
+CameraK reads the camera's authorization and lists the cameras through it. Without JNA the app offers only the default camera, and `CameraKPermission.CAMERA` reads `NotDetermined` until the camera opens, which shows macOS's prompt. A screen that shows the camera only once `rememberCameraKPermissionState` reports `allGranted` therefore never opens it on macOS without JNA: `launchRequest()` has no way to ask.
 
 On macOS, a packaged app (DMG or PKG) that opens the camera without a camera usage description is
 denied or killed by the system's privacy controls (TCC), and so is one that records audio without a
@@ -267,6 +281,10 @@ fun CameraCheck() {
 ### Android: the build fails its manifest merge
 
 CameraK needs `minSdk = 23` or higher.
+
+### Android: `checkDebugAarMetadata` fails
+
+Set `compileSdk = 36` or later.
 
 ### iOS: the app is killed when the camera opens
 

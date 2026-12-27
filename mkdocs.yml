@@ -63,6 +63,7 @@ nav:
     - Installation: getting-started/installation.md
     - Quick Start: getting-started/quick-start.md
     - Configuration: getting-started/configuration.md
+    - Agent Skills: getting-started/agent-skills.md
   - Guides:
     - Camera Capture: guides/camera-capture.md
     - Flash and Torch: guides/flash-and-torch.md

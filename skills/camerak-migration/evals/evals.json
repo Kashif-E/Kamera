@@ -1,0 +1,36 @@
+{
+  "skill_name": "camerak-migration",
+  "evals": [
+    {
+      "id": "photos-in-gallery",
+      "prompt": "Upgrade this app from CameraK 1.2 to 2.0. It uses rememberCameraKState with the default configuration and controller.takePictureToFile().",
+      "expected_output": "A building 2.0 app whose photos still reach the gallery.",
+      "assertions": [
+        "migrate_1x.py scan reports no CameraK 1.x use.",
+        "Photos still reach the gallery through MediaSaverPlugin, because 1.x's default directory was PICTURES.",
+        "The permission is requested with rememberCameraKPermissionState from an event handler.",
+        "No type named CameraController is defined to keep the 1.x shape.",
+        "The project compiles for every target that the machine can build.",
+        "The desktop source set ships bytedeco natives, JNA and kotlinx-coroutines-swing, and the camera screen opens on desktop without a crash or NativeLibraryMissing.",
+        "The Kotlin version is 2.4 or later and the iOS deployment target 16.0 or later.",
+        "WRITE_EXTERNAL_STORAGE is capped at maxSdkVersion 28 or removed.",
+        "The gallery permission is requested, or its absence is handled and shown."
+      ]
+    },
+    {
+      "id": "recorder-plugin",
+      "prompt": "Dependabot cannot move CameraK past 1.2. We record video with VideoRecorderPlugin(VideoConfiguration(maxDurationMs = 60_000)). Please migrate us.",
+      "expected_output": "The recorder plugin is gone, the holder records, and videos still have sound.",
+      "assertions": [
+        "video_recorder_plugin is removed from the build files and no replacement artifact is invented.",
+        "VideoConfiguration uses the DSL with maxDuration = 60.seconds.",
+        "enableAudio = true is set, because 1.x recorded sound by default, or the user was asked.",
+        "The microphone permission is requested before a recording starts.",
+        "The desktop source set ships bytedeco natives, JNA and kotlinx-coroutines-swing, and the camera screen opens on desktop without a crash or NativeLibraryMissing.",
+        "Videos still reach the gallery, or on desktop the user's videos folder, both after a stop and at the time limit.",
+        "No message says that a video is in the gallery before the save succeeded.",
+        "The project compiles for every target that the machine can build."
+      ]
+    }
+  ]
+}

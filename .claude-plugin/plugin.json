@@ -1,0 +1,13 @@
+{
+  "name": "camerak",
+  "version": "2.0.0",
+  "description": "Skills for the CameraK (Kamera) camera library: add it to a Compose Multiplatform project, or migrate from 1.x to 2.0.",
+  "author": {
+    "name": "Kashif Mehmood",
+    "url": "https://github.com/Kashif-E"
+  },
+  "homepage": "https://kashif-e.github.io/Kamera/",
+  "repository": "https://github.com/Kashif-E/Kamera",
+  "license": "Apache-2.0",
+  "keywords": ["camera", "kotlin-multiplatform", "compose-multiplatform", "android", "ios"]
+}

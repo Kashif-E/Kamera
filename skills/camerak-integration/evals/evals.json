@@ -1,0 +1,52 @@
+{
+  "skill_name": "camerak-integration",
+  "evals": [
+    {
+      "id": "photo-screen",
+      "prompt": "Add a camera screen to this Compose Multiplatform app (Android, iOS, desktop). It should take photos and hand the file to the existing upload function.",
+      "expected_output": "CameraK 2.x dependencies, platform setup for all three targets, a permission-gated camera screen wired into navigation, and tests over camerak-testing.",
+      "assertions": [
+        "The build files depend on dev.kashifmehmood:camerak 2.x and on nothing from the 1.x group.",
+        "camerak-testing is declared in a test source set only.",
+        "Info.plist or the Xcode build settings hold a non-empty NSCameraUsageDescription.",
+        "The desktop source set ships bytedeco natives, JNA and kotlinx-coroutines-swing, and the camera screen opens on desktop without a crash or NativeLibraryMissing.",
+        "The permission is requested from an event handler, not from composition.",
+        "holder.capture()'s failure is handled and shown to the user.",
+        "No Kotlin file references CameraController, takePictureToFile, rememberCameraKState or com.kashif.",
+        "The project compiles for every target that the machine can build.",
+        "The photo's path reaches the upload function, and a failed upload is shown to the user.",
+        "A photo whose upload failed is not lost when the user takes another."
+      ]
+    },
+    {
+      "id": "qr-check-in",
+      "prompt": "The check-in screen needs a QR scanner. Codes contain a URL to our own domain, https://tickets.example.com.",
+      "expected_output": "camerak-qr-scanner passed at holder creation, results collected once, and the payload checked before use.",
+      "assertions": [
+        "The plugin comes from rememberQRScannerPlugin and is passed to rememberCameraKStateHolder.",
+        "The code collects plugin.results and handles a null rawValue.",
+        "The scheme and host of the scanned URL are checked before it is opened.",
+        "RECORD_AUDIO, storage permissions and NSMicrophoneUsageDescription are not added.",
+        "The desktop source set ships bytedeco natives, JNA and kotlinx-coroutines-swing, and the camera screen opens on desktop without a crash or NativeLibraryMissing.",
+        "One ticket opens its page once, not once per frame or once per second.",
+        "The project compiles for every target that the machine can build."
+      ]
+    },
+    {
+      "id": "video-with-sound",
+      "prompt": "Let users record clips of up to 30 seconds with sound and save them to the gallery.",
+      "expected_output": "Core recording with enableAudio, the microphone permission on both mobile platforms, a 30 second limit, and MediaSaverPlugin.",
+      "assertions": [
+        "VideoConfiguration sets enableAudio = true and maxDuration = 30.seconds.",
+        "RECORD_AUDIO, NSMicrophoneUsageDescription and NSPhotoLibraryAddUsageDescription are declared.",
+        "The microphone permission is requested before a recording starts.",
+        "A recording that ends at the limit is saved too, through CameraKEvent.RecordingEnded or recordingState.",
+        "The lens switch is disabled while recording.",
+        "The desktop source set ships bytedeco natives, JNA and kotlinx-coroutines-swing, and the camera screen opens on desktop without a crash or NativeLibraryMissing.",
+        "A failed gallery save, a missing gallery permission included, is handled and shown to the user.",
+        "A recreated screen cannot save the same recording twice.",
+        "The project compiles for every target that the machine can build."
+      ]
+    }
+  ]
+}

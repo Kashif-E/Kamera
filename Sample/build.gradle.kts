@@ -65,6 +65,11 @@ kotlin {
             }
         }
 
+        // The integration skill's templates, which an app copies: compiled and tested here on every target.
+        commonTest {
+            kotlin.srcDir(rootProject.layout.projectDirectory.dir("skills/camerak-integration/assets/kotlin"))
+        }
+
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)

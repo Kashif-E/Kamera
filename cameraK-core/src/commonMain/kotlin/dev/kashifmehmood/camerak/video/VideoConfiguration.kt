@@ -11,8 +11,8 @@ import kotlin.time.Duration
  *                  FHD records the nearest quality it can, the next lower one first. A quality the app
  *                  sets is recorded as set, or the recording fails with `Unsupported(VIDEO_QUALITY)`.
  * @property enableAudio Whether to record microphone audio (AAC). Off unless the app asks: with it on, a
- *                        recording needs the microphone permission. Desktop records no audio and logs a
- *                        warning when this is true.
+ *                        recording needs the microphone permission. Desktop records the default
+ *                        microphone, and fails with `Unsupported(AUDIO)` on a machine with none.
  * @property maxDuration The longest the recording may run; null means unlimited. The platform stops
  *                        the recording at it and keeps the file.
  * @property outputDirectory The directory the video file is written to, used as given. Null uses

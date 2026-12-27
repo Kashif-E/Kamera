@@ -19,6 +19,7 @@ checks=(
     :cameraK:checkComposableStability
     :cameraK:checkKotlinAbi
     :checkAgentPermissions
+    :checkAgentSkills
     :checkAndroidSdkFloor
     :checkAndroidSdkFloorRules
     :checkBuildGateRules

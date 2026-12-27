@@ -128,6 +128,30 @@ Every member may be called from any thread. The flows are `StateFlow`s and `Shar
 them where you like. A frame analyzer runs on its registration's own worker, or on the producer
 thread when it asks for `synchronous` frames.
 
+## Packages
+
+Under `dev.kashifmehmood.camerak`:
+
+| Package | Types |
+|---------|-------|
+| `state` | `CameraKStateHolder`, `CameraKPlugin`, `CameraConfiguration`, `CameraKState`, `CameraUIState`, `CameraKEvent`, `ZoomState`, `Resolution` |
+| `compose` | `rememberCameraKStateHolder`, `CameraKScreen`, `CameraPreview`, `CameraPreviewScope`, `rememberRecordingElapsed` |
+| `permissions` | `rememberCameraKPermissionState`, `CameraKPermission`, `PermissionStatus` |
+| `result` | `CameraKResult` and its extensions: `onSuccess`, `onFailure`, `fold`, `map`, `getOrNull`, `errorOrNull` |
+| `error` | `CameraKError`, `CameraFeature`, `CameraOperation`, `StorageFailure`, `InterruptionReason` |
+| `capture` | `CapturedImage`, `RecordedVideo` |
+| `video` | `VideoConfiguration`, `VideoQuality` |
+| `recording` | `RecordingState`, `RecordingEndReason`, `elapsed` |
+| `controls` | `cycleFlashMode`, `toggleTorch`, `toggleLens`, `NormalizedPoint` |
+| `enums` | `CameraLens`, `CameraDeviceType`, `FlashMode`, `TorchMode`, `AspectRatio`, `ImageFormat`, `QualityPrioritization`, `DeviceOrientation` |
+| `capabilities` | `CameraCapabilities`, `LensInfo` |
+| `plugin` | `CameraKPluginContext`, `PluginStatus`, `launchPerSession` |
+| `frames` | `FrameSource`, `FrameSpec`, `CameraFrame`, `FrameFormat` |
+| `platform`, `lifecycle`, `utils` | `CameraKPlatformContext`; `bindToLifecycle`; `CameraKLogger` |
+| `testing` | `FakeCameraEngine`, `fakeCameraKStateHolder`, `FakeCaptures`, `FakeCapabilities`, `FakePermissionChecker`, `TestFrame` |
+
+The plugins' packages are in [Plugins](../guides/plugins.md).
+
 ## See Also
 
 - [CameraKScreen and CameraPreview](camera-k-screen.md)

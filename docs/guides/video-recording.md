@@ -15,7 +15,7 @@ val microphone = rememberCameraKPermissionState(CameraKPermission.MICROPHONE)
 ```
 
 Without it, `startRecording` with audio returns `Failure(CameraKError.Permission(MICROPHONE, status))`
-and nothing records. Desktop records no audio: a recording with `enableAudio = true` returns
+and nothing records. Desktop records the default microphone; a machine with none returns
 `Failure(CameraKError.Unsupported(CameraFeature.AUDIO))`.
 
 ## Start and stop
@@ -109,6 +109,32 @@ LaunchedEffect(holder) {
 
 The reasons are `USER`, `MAX_DURATION`, `MAX_FILE_SIZE`, `INTERRUPTED`, `ERROR` and `SHUTDOWN`. A
 file that the platform kept after a failure is named by `CameraKError.Storage.keptFilePath`.
+
+`RecordingEnded` is never emitted for an end you asked for: `stopRecording` returned that outcome. Each
+recording's outcome therefore reaches you once, from one of the two.
+
+## Saving every recording
+
+To publish recordings to the gallery, save from both places:
+
+```kotlin
+suspend fun publish(result: CameraKResult<RecordedVideo>) {
+    result
+        .onSuccess { video -> saver.save(video).onFailure { error -> showError(error) } }
+        .onFailure { error -> showError(error) }
+}
+
+LaunchedEffect(holder) {
+    holder.events.collect { event -> if (event is CameraKEvent.RecordingEnded) publish(event.result) }
+}
+
+StopButton(onClick = { scope.launch { publish(holder.stopRecording()) } })
+```
+
+Do not save from `recordingState`: it stays at `Finished`, so a recreated screen would save the file again.
+`save` copies a file and does not need the camera, but a scope that ends with the screen cancels it. Use a
+ViewModel's scope when the user can leave during a save, and collect `events` there when the screen closing can
+end the recording.
 
 ## Rotation
 

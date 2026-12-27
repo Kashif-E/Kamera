@@ -25,7 +25,7 @@ A camera library for Kotlin Multiplatform and Compose Multiplatform: Android (Ca
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 </p>
 
-Upgrading from 1.x? Read the [2.0 migration guide](docs/migration/2.0.md).
+Upgrading from 1.x? Read the [2.0 migration guide](docs/migration/2.0.md), or let your coding agent do it with the [migration skill](docs/getting-started/agent-skills.md).
 
 ## Features
 
@@ -117,7 +117,7 @@ runtimeOnly("org.bytedeco:tesseract:5.5.1-1.5.12:macosx-arm64")     // camerak-o
 runtimeOnly("org.bytedeco:leptonica:1.85.0-1.5.12:macosx-arm64")    // camerak-ocr only
 ```
 
-or depend on the `-platform` artifacts (`ffmpeg-platform`, `javacpp-platform`, ...) and narrow them with the [`org.bytedeco.gradle-javacpp-platform`](https://github.com/bytedeco/gradle-javacpp) plugin. Without natives the camera does not open: the holder's state becomes `CameraKState.Error` with `CameraKError.NativeLibraryMissing`, which names the bytedeco platform and keeps JavaCV's failure as its cause. A packaged macOS app also needs `NSCameraUsageDescription` in its bundle; the [installation guide](docs/getting-started/installation.md#desktop-jvm) shows how.
+or depend on the `-platform` artifacts (`ffmpeg-platform`, `javacpp-platform`, ...) and narrow them with the [`org.bytedeco.gradle-javacpp-platform`](https://github.com/bytedeco/gradle-javacpp) plugin. Without natives the camera does not open: the holder's state becomes `CameraKState.Error` with `CameraKError.NativeLibraryMissing`, which names the bytedeco platform and keeps JavaCV's failure as its cause. On macOS, also ship JNA (`runtimeOnly("net.java.dev.jna:jna:5.14.0")`): without it CameraK cannot read or ask for the camera permission before the camera opens, so a screen gated on that permission never opens it. A packaged macOS app also needs `NSCameraUsageDescription` in its bundle; the [installation guide](docs/getting-started/installation.md#desktop-jvm) shows how.
 
 ## Quick Start
 
@@ -229,6 +229,17 @@ LaunchedEffect(qrScanner) {
 | `camerak-media-saver` | `MediaSaverPlugin` | Publishes captures and recordings to the gallery |
 
 Each plugin has `results`, a `status` and, for the frame readers, `pause()` and `resume()`. For analysis of your own, register on `holder.frames`; to write a plugin, implement `CameraKPlugin`. See the [plugins guide](docs/guides/plugins.md).
+
+## Agent Skills
+
+Skills for coding agents (Claude Code, Codex, Cursor, Gemini CLI and others): `camerak-integration` adds CameraK to your project end to end, and `camerak-migration` moves a 1.x project to 2.0.
+
+```text
+/plugin marketplace add Kashif-E/Kamera
+/plugin install camerak@kamera
+```
+
+For other agents, run `npx skills add Kashif-E/Kamera`. See [Agent Skills](docs/getting-started/agent-skills.md).
 
 ## Documentation
 

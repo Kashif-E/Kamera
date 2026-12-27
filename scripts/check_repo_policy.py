@@ -47,7 +47,8 @@ Usage: check_repo_policy.py <policy> [<policy> ...]
                      links) names the repository POM_URL names, the dead convention-plugins
                      included build stays deleted, and every build settings includes (build-logic)
                      has a precompiled plugin some module applies.
-  module-sources     Every tracked Kotlin source file lives in a module settings.gradle.kts includes;
+  module-sources     Every tracked Kotlin source file lives in a module settings.gradle.kts includes, or
+                     under SKILL_TEMPLATES, which the Sample's tests compile;
                      a .kt file no build compiles is dead code that still reads as part of the library.
                      The iOS engine's internals stay internal: Kotlin/Native has no reflection that
                      reads visibility, so the declarations a test cannot check are checked here.
@@ -81,8 +82,8 @@ Usage: check_repo_policy.py <policy> [<policy> ...]
                      group, which 2.0 does not publish under, this script's LEGACY_NAMESPACE. No tracked
                      file or path names a retired group, dotted, regex-escaped, as a path or mangled into
                      a Kotlin module name, outside CHANGELOG.md,
-                     docs/migration/, the Play SDK Console token's META-INF directory, the LEGACY_GROUP
-                     line and the LEGACY_NAMESPACE line.
+                     docs/migration/, skills/camerak-migration/, the Play SDK Console token's META-INF directory, the
+                     LEGACY_GROUP line and the LEGACY_NAMESPACE line.
 
 Each policy also runs its rule against a fixture it must reject, so a rule that matches nothing
 cannot pass. Standard library only; run with `python3 -I`. Exits 1 on any violation, 2 if a check
@@ -1235,13 +1236,22 @@ def check_repository_links() -> List[str]:
 # ─── module-sources ─────────────────────────────────────────────────────────────────────────────
 
 
-def sources_outside_modules(settings_text: str, files: List[str]) -> List[str]:
-    """no_kotlin_source_outside_a_module: the tracked .kt files under no directory settings includes."""
+# The integration skill's templates, which an app copies. The Sample adds them to its commonTest, so its
+# tests compile and run them on every target.
+SKILL_TEMPLATES = "skills/camerak-integration/assets/kotlin"
+
+
+def sources_outside_modules(settings_text: str, files: List[str], sample_build: str = "") -> List[str]:
+    """no_kotlin_source_outside_a_module: the tracked .kt files under no directory settings includes. The
+    skill's templates count as compiled only while [sample_build], the Sample's build file, names them."""
     modules = {include.lstrip(":") for include in SETTINGS_INCLUDE.findall(settings_text)}
+    compiled = f"{SKILL_TEMPLATES}/" if f'"{SKILL_TEMPLATES}"' in sample_build else None
     return [
         f"{name} is in no module settings.gradle.kts includes, so no build compiles it; delete it or move it into one"
         for name in files
-        if name.endswith(".kt") and name.split("/", 1)[0] not in modules
+        if name.endswith(".kt")
+        and name.split("/", 1)[0] not in modules
+        and not (compiled and name.startswith(compiled))
     ]
 
 
@@ -1462,6 +1472,11 @@ def check_module_sources() -> List[str]:
         "cameraKExtras/src/C.kt",
     ]:
         raise CheckError(f"no_kotlin_source_outside_a_module misjudges its fixture: {found}")
+    template = [f"{SKILL_TEMPLATES}/commonMain/A.kt"]
+    if not sources_outside_modules(fixture_settings, template) or sources_outside_modules(
+        fixture_settings, template, f'layout.projectDirectory.dir("{SKILL_TEMPLATES}")'
+    ):
+        raise CheckError("no_kotlin_source_outside_a_module misjudges the skill's templates")
     fixture_path = "cameraK-core/src/appleMain/kotlin/X.kt"
     fixture_internals = {fixture_path: "CustomCameraController"}
     planted = {fixture_path: "package x\n\nclass CustomCameraController(\n    a: Int,\n)\n"}
@@ -1583,7 +1598,9 @@ def check_module_sources() -> List[str]:
         if path.suffix not in (".kt", ".kts") and "/" in path.relative_to(ROOT).as_posix()
     ]
     return (
-        sources_outside_modules((ROOT / "settings.gradle.kts").read_text(), files)
+        sources_outside_modules(
+            (ROOT / "settings.gradle.kts").read_text(), files, (ROOT / "Sample/build.gradle.kts").read_text()
+        )
         + apple_internal_problems(sources)
         + engine_file_size_problems(engines)
         + case_only_package_clashes(kotlin, resources)
@@ -1937,9 +1954,10 @@ VERIFIED_NAMESPACE = "dev.kashifmehmood"
 # the one place outside the exempt paths allowed to spell it (LEGACY_NAMESPACE_LINE).
 LEGACY_NAMESPACE = "io.github.kashif-mehmood-km"
 LEGACY_NAMESPACE_LINE = ("scripts/check_repo_policy.py", "LEGACY_NAMESPACE = ")
-# Where a retired group may still be named: the changelog and migration guide that tell 1.x users, and the Play SDK Console token for the 1.x
-# coordinate under META-INF/<group as a path>/, kept until the maintainer registers the new one.
-RETIRED_GROUP_ALLOWED = ("CHANGELOG.md", "docs/migration/")
+# Where a retired group may still be named: the changelog, the migration guide and the migration skill, which
+# tell 1.x users what to replace, and the Play SDK Console token for the 1.x coordinate under
+# META-INF/<group as a path>/, kept until the maintainer registers the new one.
+RETIRED_GROUP_ALLOWED = ("CHANGELOG.md", "docs/migration/", "skills/camerak-migration/")
 PLAY_SDK_TOKEN_DIR = "cameraK/src/androidMain/resources/META-INF/{}/"
 
 
@@ -1993,11 +2011,13 @@ def check_published_group() -> List[str]:
         "gradle.properties": f"GROUP={VERIFIED_NAMESPACE}\nLEGACY_GROUP={old}\n",
         "CHANGELOG.md": f"- Published under `{VERIFIED_NAMESPACE}`; `{old}` relocates.\n",
         "docs/migration/2.0.md": f'implementation("{old}:a:1.2")\n',
+        "skills/camerak-migration/SKILL.md": f"moves {old}\n",
         "cameraK/src/androidMain/resources/META-INF/org/example/old-group/a/verification.properties": f"#{old}:a\n",
         "README.MD": f'implementation("{VERIFIED_NAMESPACE}:a:2.0")\nhttps://example.org/{old}x\n',
     }
     named = {
         "docs/index.md": f'implementation("{old}:a:2.0")\n',
+        "skills/camerak-integration/SKILL.md": f'implementation("{old}:a:2.0")\n',
         "relocations/a/gradle.properties": f"POM_DESCRIPTION=Relocated from {old}:a\n",
         "build.gradle.kts": 'Regex("""org\\.example\\.old-group:a""")\n',
         "a/api/android/a.api": "public final fun getLambda$1$org_example_old_group_a ()V\n",

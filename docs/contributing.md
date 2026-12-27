@@ -25,7 +25,7 @@ Before creating an issue, search the existing ones, then give:
 ### Good Issue Example
 
 ````markdown
-**Kamera Version:** 2.0
+**Kamera Version:** 2.0.0
 **Platform:** Android 14 (Pixel 7)
 
 **Description:**
